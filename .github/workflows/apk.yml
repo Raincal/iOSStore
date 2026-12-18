@@ -2,9 +2,9 @@
 # apk.yml. A tag v* also publishes it as that tag's release, marked as the latest one (not a
 # pre-release).
 #
-# A build of main (a push, or a run by hand) is the beta: the pre-release "beta", with its tag
-# moved to the commit, its APK always named iOSStore-beta.apk and its title "iOS Store beta
-# VERSION".
+# Each build of main (a push, or a run by hand) publishes a versioned beta pre-release under its
+# own tag (`beta-VERSION`, or `beta-VERSION-SHORT` when VERSION has no commit hash), so all
+# previous releases are preserved in history.
 #
 # It runs on an Apple silicon Mac: :fpauth-cli bundles an aarch64-apple-darwin command-line
 # tool, which only a macOS host builds and signs (ad hoc). The image has the Android SDK,
@@ -28,8 +28,7 @@ on:
     paths-ignore: ['**/*.md', 'LICENSE', '.gitignore', '.gitattributes']
   workflow_dispatch:
 
-# A newer push to a pull request cancels its older run. A run on main or a tag runs to the end:
-# pushes to main wait while one builds, and only the newest waits, since it is the next beta.
+# A newer push to a pull request cancels its older run. A run on main or a tag runs to the end.
 concurrency:
   group: apk-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -172,8 +171,9 @@ jobs:
               --generate-notes --notes "$NOTES"
           fi
 
-  # A build of main as the beta: the APK first, then the title that names its version. Its
-  # notes, in English and Chinese, list main's commits since the latest release.
+  # Each build of main publishes a versioned beta pre-release under its own tag so previous
+  # releases stay in history. Its notes, in English and Chinese, list main's commits since the
+  # latest release.
   beta:
     if: github.ref == 'refs/heads/main' && needs.build.outputs.signed == 'true'
     needs: build
@@ -193,13 +193,18 @@ jobs:
           VERSION: ${{ needs.build.outputs.version }}
         run: |
           set -euo pipefail
-          TAG=beta
           [ -n "$VERSION" ]
-          mkdir beta
-          mv out/iOSStore-*.apk beta/iOSStore-beta.apk
-          mv out/unicorn-*.tar.gz beta/
-          (cd beta && sha256sum iOSStore-beta.apk | tee iOSStore-beta.apk.sha256)
           SHORT=${GITHUB_SHA:0:7}
+          case "$VERSION" in
+            *-g[0-9a-f][0-9a-f][0-9a-f][0-9a-f]*) BETA_VER="$VERSION" ;;
+            *)                                     BETA_VER="$VERSION-$SHORT" ;;
+          esac
+          TAG="beta-$BETA_VER"
+          APK_NAME="iOSStore-$TAG.apk"
+          mkdir beta
+          mv out/iOSStore-*.apk "beta/$APK_NAME"
+          mv out/unicorn-*.tar.gz beta/
+          (cd beta && sha256sum "$APK_NAME" | tee "$APK_NAME.sha256")
           LATEST=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
           LOG=""
           if [ -n "$LATEST" ]; then
@@ -227,16 +232,10 @@ jobs:
             echo; echo "---"; echo
             echo "The APK bundles Unicorn (\`libunicorn.so\`, GPLv2): its complete source is attached. APK 内含 Unicorn（GPLv2），完整源码见附件。"
           } > notes.md
-          # The tag at this commit: moved if it exists, made the first time.
-          if gh api "repos/$GH_REPO/git/ref/tags/$TAG" >/dev/null 2>&1; then
-            gh api -X PATCH "repos/$GH_REPO/git/refs/tags/$TAG" -f sha="$GITHUB_SHA" -F force=true >/dev/null
-          else
-            gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" >/dev/null
-          fi
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" beta/* --clobber
-            gh release edit "$TAG" --prerelease --latest=false --title "iOS Store beta $VERSION" --notes-file notes.md
+            gh release edit "$TAG" --prerelease --latest=false --title "iOS Store beta $BETA_VER" --notes-file notes.md
           else
-            gh release create "$TAG" beta/* --verify-tag --prerelease --latest=false \
-              --title "iOS Store beta $VERSION" --notes-file notes.md
+            gh release create "$TAG" beta/* --target "$GITHUB_SHA" --prerelease --latest=false \
+              --title "iOS Store beta $BETA_VER" --notes-file notes.md
           fi

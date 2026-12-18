@@ -115,22 +115,13 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 只支持 `arm64-v8a` 设备，`minSdk 26`。
 
-版本号来自 git：`versionName` 取最近的 `v*` tag（`v1.2.0` 即 `1.2.0`，之后的提交为 `1.2.0-3-gabc1234`），`versionCode` 为提交数；可用环境变量 `VERSION_NAME` / `VERSION_CODE` 覆盖。
-
 ### 发布与签名
 
-[`.github/workflows/apk.yml`](.github/workflows/apk.yml) 在 Apple Silicon 的 macOS runner 上为每次 push、PR 和手动运行构建签名的 release APK，并保存为该次运行的 artifact：
+[`.github/workflows/apk.yml`](.github/workflows/apk.yml) 在 CI 中自动构建并签名 release APK：
 
-- 推送 `v*` tag（`git tag v1.0.0 && git push origin v1.0.0`）会把 APK、其 SHA-256 和 Unicorn 源码包发布为该 tag 的 GitHub Release，并标记为 Latest。
-- `main` 的每次构建都会更新预发布版 `beta`（其 tag 移到该提交），附件为 `iOSStore-beta.apk`。
-
-Debug 和 release 构建都使用项目密钥 `build/debug.keystore` 签名（已被 git 忽略；别名 `debug`，密码 `android`），不使用 `~/.android/debug.keystore`，因此每次构建都能覆盖安装上一个版本。该文件不存在时（例如新 clone 的仓库）构建会生成一个新密钥，用它签名的包无法覆盖安装本项目发布的版本。CI 中密钥来自仓库 secret `ANDROID_KEYSTORE`（keystore 文件的 base64）：
-
-```sh
-base64 -i build/debug.keystore | gh secret set ANDROID_KEYSTORE
-```
-
-没有该 secret 时（例如来自 fork 的 PR），APK 用本次运行临时生成的密钥签名，且不会发布。请备份好 `build/debug.keystore`：换用其他密钥签名的版本无法覆盖安装已有的版本。
+- 推送 `v*` tag（如 `git tag v1.0.0 && git push origin v1.0.0`）会发布 GitHub Release 并标记为 Latest。
+- `main` 的每次构建都会发布带版本号的 `beta-*` 预发布版，保留所有历史发布记录。
+- 版本号来自 git（`versionName` 取最近的 `v*` tag，`versionCode` 为提交数），可用 `VERSION_NAME` / `VERSION_CODE` 环境变量覆盖。
 
 ## 结构
 
