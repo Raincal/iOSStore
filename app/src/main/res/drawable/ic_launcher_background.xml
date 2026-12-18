@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Base App Store luminous gradient: glacial cyan -> electric azure -> royal cobalt -->
+    <path android:pathData="M0,0 H108 V108 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="15"
+                android:startY="6"
+                android:endX="93"
+                android:endY="104">
+                <item android:offset="0.0" android:color="#FF27DCF2" />
+                <item android:offset="0.30" android:color="#FF14A3FF" />
+                <item android:offset="0.68" android:color="#FF0A69F6" />
+                <item android:offset="1.0" android:color="#FF1A3ED6" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Upper-left specular aqua glow -->
+    <path android:pathData="M0,0 H108 V108 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="26"
+                android:centerY="19"
+                android:gradientRadius="58">
+                <item android:offset="0.0" android:color="#759EFAFF" />
+                <item android:offset="0.52" android:color="#1F45D5FF" />
+                <item android:offset="1.0" android:color="#0014A3FF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Lower-right deep sapphire depth -->
+    <path android:pathData="M0,0 H108 V108 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="93"
+                android:centerY="97"
+                android:gradientRadius="56">
+                <item android:offset="0.0" android:color="#660E1D91" />
+                <item android:offset="1.0" android:color="#001A3ED6" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle central ambient aura behind the emblem -->
+    <path android:pathData="M0,0 H108 V108 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="54"
+                android:centerY="52"
+                android:gradientRadius="39">
+                <item android:offset="0.0" android:color="#2EFFFFFF" />
+                <item android:offset="1.0" android:color="#00FFFFFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

@@ -1,0 +1,12 @@
+# Line endings: keep the launchers runnable whatever core.autocrlf is set to.
+* text=auto
+/gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.jar binary
+
+# Test fixtures are compared byte-for-byte: never convert their line endings.
+/app/src/main/cpp/tests/data/** -text
+
+# Mechanically generated from ipatool-rs; collapse it in diffs and language stats.
+/app/src/main/cpp/fairplay/current/outer_math.inc linguist-generated=true

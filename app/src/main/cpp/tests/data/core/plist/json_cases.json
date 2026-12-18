@@ -1,0 +1,72 @@
+[
+  {
+    "binary": "YnBsaXN0MDDUAQIDBAUGBwhRYVFiUWNWbmVzdGVkUXgQAaMJCgsJCFDTBQwNDg8QUXlRehQAAAAAAAAAAP//////////E//////////9Iz/4AAAAAAAACBETFRceICIpJicoMDI0RU4AAAAAAAABAQAAAAAAAAARAAAAAAAAAAAAAAAAAAAAVw==",
+    "dump": "dict 4\n  key \"a\"\n  string \"x\"\n  key \"b\"\n  int 1\n  key \"c\"\n  array 3\n    bool true\n    bool false\n    string \"\"\n  key \"nested\"\n  dict 3\n    key \"x\"\n    int 18446744073709551615\n    key \"y\"\n    int -3\n    key \"z\"\n    real 3ff8000000000000",
+    "json": "{\"b\":1,\"a\":\"x\",\"c\":[true,false,null],\"nested\":{\"z\":1.5,\"y\":-3,\"x\":18446744073709551615}}",
+    "name": "json_00",
+    "xml": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPCFET0NUWVBFIHBsaXN0IFBVQkxJQyAiLS8vQXBwbGUvL0RURCBQTElTVCAxLjAvL0VOIiAiaHR0cDovL3d3dy5hcHBsZS5jb20vRFREcy9Qcm9wZXJ0eUxpc3QtMS4wLmR0ZCI+CjxwbGlzdCB2ZXJzaW9uPSIxLjAiPgo8ZGljdD4KCTxrZXk+YTwva2V5PgoJPHN0cmluZz54PC9zdHJpbmc+Cgk8a2V5PmI8L2tleT4KCTxpbnRlZ2VyPjE8L2ludGVnZXI+Cgk8a2V5PmM8L2tleT4KCTxhcnJheT4KCQk8dHJ1ZS8+CgkJPGZhbHNlLz4KCQk8c3RyaW5nPjwvc3RyaW5nPgoJPC9hcnJheT4KCTxrZXk+bmVzdGVkPC9rZXk+Cgk8ZGljdD4KCQk8a2V5Png8L2tleT4KCQk8aW50ZWdlcj4xODQ0Njc0NDA3MzcwOTU1MTYxNTwvaW50ZWdlcj4KCQk8a2V5Pnk8L2tleT4KCQk8aW50ZWdlcj4tMzwvaW50ZWdlcj4KCQk8a2V5Pno8L2tleT4KCQk8cmVhbD4xLjU8L3JlYWw+Cgk8L2RpY3Q+CjwvZGljdD4KPC9wbGlzdD4="
+  },
+  {
+    "binary": "YnBsaXN0MDDXAQIDBAUGBwgJCgsMDQ5XYXBwbGVJZFdhdHRlbXB0XWNyZWF0ZVNlc3Npb25UZ3VpZFhwYXNzd29yZFNybXBTd2h5VWFAYi5jEARUdHJ1ZVNBQkNRcBAAVnNpZ25JbggXHyc1OkNHS1FTWFxeYAAAAAAAAAEBAAAAAAAAAA8AAAAAAAAAAAAAAAAAAABn",
+    "dump": "dict 7\n  key \"appleId\"\n  string \"a@b.c\"\n  key \"attempt\"\n  int 4\n  key \"createSession\"\n  string \"true\"\n  key \"guid\"\n  string \"ABC\"\n  key \"password\"\n  string \"p\"\n  key \"rmp\"\n  int 0\n  key \"why\"\n  string \"signIn\"",
+    "json": "{\"guid\":\"ABC\",\"password\":\"p\",\"attempt\":4,\"rmp\":0,\"why\":\"signIn\",\"createSession\":\"true\",\"appleId\":\"a@b.c\"}",
+    "name": "json_01",
+    "xml": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPCFET0NUWVBFIHBsaXN0IFBVQkxJQyAiLS8vQXBwbGUvL0RURCBQTElTVCAxLjAvL0VOIiAiaHR0cDovL3d3dy5hcHBsZS5jb20vRFREcy9Qcm9wZXJ0eUxpc3QtMS4wLmR0ZCI+CjxwbGlzdCB2ZXJzaW9uPSIxLjAiPgo8ZGljdD4KCTxrZXk+YXBwbGVJZDwva2V5PgoJPHN0cmluZz5hQGIuYzwvc3RyaW5nPgoJPGtleT5hdHRlbXB0PC9rZXk+Cgk8aW50ZWdlcj40PC9pbnRlZ2VyPgoJPGtleT5jcmVhdGVTZXNzaW9uPC9rZXk+Cgk8c3RyaW5nPnRydWU8L3N0cmluZz4KCTxrZXk+Z3VpZDwva2V5PgoJPHN0cmluZz5BQkM8L3N0cmluZz4KCTxrZXk+cGFzc3dvcmQ8L2tleT4KCTxzdHJpbmc+cDwvc3RyaW5nPgoJPGtleT5ybXA8L2tleT4KCTxpbnRlZ2VyPjA8L2ludGVnZXI+Cgk8a2V5PndoeTwva2V5PgoJPHN0cmluZz5zaWduSW48L3N0cmluZz4KPC9kaWN0Pgo8L3BsaXN0Pg=="
+  },
+  {
+    "binary": "YnBsaXN0MDCpAQIDBAUGBwgJEAEjQAAAAAAAAAAjP7mZmZmZmZojfjfkPIgAdZwjgAAAAAAAAABRc9EKC1FrUXag0AgSFB0mLzg6QUI9PwAAAAAAAAEBAAAAAAAAAAwAAAAAAAAAAAAAAAAAAABD",
+    "dump": "array 9\n  int 1\n  real 4000000000000000\n  real 3fb999999999999a\n  real 7e37e43c8800759c\n  real 8000000000000000\n  string \"s\"\n  dict 1\n    key \"k\"\n    string \"v\"\n  array 0\n  dict 0",
+    "json": "[1,2.0,0.1,1e300,-0.0,\"s\",{\"k\":\"v\"},[],{}]",
+    "name": "json_02",
+    "xml": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPCFET0NUWVBFIHBsaXN0IFBVQkxJQyAiLS8vQXBwbGUvL0RURCBQTElTVCAxLjAvL0VOIiAiaHR0cDovL3d3dy5hcHBsZS5jb20vRFREcy9Qcm9wZXJ0eUxpc3QtMS4wLmR0ZCI+CjxwbGlzdCB2ZXJzaW9uPSIxLjAiPgo8YXJyYXk+Cgk8aW50ZWdlcj4xPC9pbnRlZ2VyPgoJPHJlYWw+MjwvcmVhbD4KCTxyZWFsPjAuMTwvcmVhbD4KCTxyZWFsPjEwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA8L3JlYWw+Cgk8cmVhbD4tMDwvcmVhbD4KCTxzdHJpbmc+czwvc3RyaW5nPgoJPGRpY3Q+CgkJPGtleT5rPC9rZXk+CgkJPHN0cmluZz52PC9zdHJpbmc+Cgk8L2RpY3Q+Cgk8YXJyYXkvPgoJPGRpY3QvPgo8L2FycmF5Pgo8L3BsaXN0Pg=="
+  },
+  {
+    "binary": "YnBsaXN0MDBdanVzdCBhIHN0cmluZwgAAAAAAAABAQAAAAAAAAABAAAAAAAAAAAAAAAAAAAAFg==",
+    "dump": "string \"just a string\"",
+    "json": "\"just a string\"",
+    "name": "json_03",
+    "xml": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPCFET0NUWVBFIHBsaXN0IFBVQkxJQyAiLS8vQXBwbGUvL0RURCBQTElTVCAxLjAvL0VOIiAiaHR0cDovL3d3dy5hcHBsZS5jb20vRFREcy9Qcm9wZXJ0eUxpc3QtMS4wLmR0ZCI+CjxwbGlzdCB2ZXJzaW9uPSIxLjAiPgo8c3RyaW5nPmp1c3QgYSBzdHJpbmc8L3N0cmluZz4KPC9wbGlzdD4="
+  },
+  {
+    "binary": "YnBsaXN0MDAQKggAAAAAAAABAQAAAAAAAAABAAAAAAAAAAAAAAAAAAAACg==",
+    "dump": "int 42",
+    "json": "42",
+    "name": "json_04",
+    "xml": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPCFET0NUWVBFIHBsaXN0IFBVQkxJQyAiLS8vQXBwbGUvL0RURCBQTElTVCAxLjAvL0VOIiAiaHR0cDovL3d3dy5hcHBsZS5jb20vRFREcy9Qcm9wZXJ0eUxpc3QtMS4wLmR0ZCI+CjxwbGlzdCB2ZXJzaW9uPSIxLjAiPgo8aW50ZWdlcj40MjwvaW50ZWdlcj4KPC9wbGlzdD4="
+  },
+  {
+    "binary": "YnBsaXN0MDBQCAAAAAAAAAEBAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAJ",
+    "dump": "string \"\"",
+    "json": "null",
+    "name": "json_05",
+    "xml": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPCFET0NUWVBFIHBsaXN0IFBVQkxJQyAiLS8vQXBwbGUvL0RURCBQTElTVCAxLjAvL0VOIiAiaHR0cDovL3d3dy5hcHBsZS5jb20vRFREcy9Qcm9wZXJ0eUxpc3QtMS4wLmR0ZCI+CjxwbGlzdCB2ZXJzaW9uPSIxLjAiPgo8c3RyaW5nPjwvc3RyaW5nPgo8L3BsaXN0Pg=="
+  },
+  {
+    "binary": "YnBsaXN0MDDWAQIDBAUGBwgJCgsMUFIxMFE5UUFRYWEA6VVlbXB0eVN0ZW5UbmluZVV1cHBlclVsb3dlclZhY2NlbnQIFRYZGx0fIigsMTc9AAAAAAAAAQEAAAAAAAAADQAAAAAAAAAAAAAAAAAAAEQ=",
+    "dump": "dict 6\n  key \"\"\n  string \"empty\"\n  key \"10\"\n  string \"ten\"\n  key \"9\"\n  string \"nine\"\n  key \"A\"\n  string \"upper\"\n  key \"a\"\n  string \"lower\"\n  key \"é\"\n  string \"accent\"",
+    "json": "{\"\":\"empty\",\"é\":\"accent\",\"A\":\"upper\",\"a\":\"lower\",\"10\":\"ten\",\"9\":\"nine\"}",
+    "name": "json_06",
+    "xml": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPCFET0NUWVBFIHBsaXN0IFBVQkxJQyAiLS8vQXBwbGUvL0RURCBQTElTVCAxLjAvL0VOIiAiaHR0cDovL3d3dy5hcHBsZS5jb20vRFREcy9Qcm9wZXJ0eUxpc3QtMS4wLmR0ZCI+CjxwbGlzdCB2ZXJzaW9uPSIxLjAiPgo8ZGljdD4KCTxrZXk+PC9rZXk+Cgk8c3RyaW5nPmVtcHR5PC9zdHJpbmc+Cgk8a2V5PjEwPC9rZXk+Cgk8c3RyaW5nPnRlbjwvc3RyaW5nPgoJPGtleT45PC9rZXk+Cgk8c3RyaW5nPm5pbmU8L3N0cmluZz4KCTxrZXk+QTwva2V5PgoJPHN0cmluZz51cHBlcjwvc3RyaW5nPgoJPGtleT5hPC9rZXk+Cgk8c3RyaW5nPmxvd2VyPC9zdHJpbmc+Cgk8a2V5PsOpPC9rZXk+Cgk8c3RyaW5nPmFjY2VudDwvc3RyaW5nPgo8L2RpY3Q+CjwvcGxpc3Q+"
+  },
+  {
+    "binary": "YnBsaXN0MDDRAQJXdW5pY29kZW8QENg93gAAIAA8ACYAPgAgACIAIAAnACAADQAKAAkAIAABCAsTAAAAAAAAAQEAAAAAAAAAAwAAAAAAAAAAAAAAAAAAADY=",
+    "dump": "dict 1\n  key \"unicode\"\n  string \"😀 <&> \\\" ' \\r\\n\\t \\u0001\"",
+    "json": "{\"unicode\":\"😀 <&> \\\" ' \\r\\n\\t \\u0001\"}",
+    "name": "json_07",
+    "xml": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPCFET0NUWVBFIHBsaXN0IFBVQkxJQyAiLS8vQXBwbGUvL0RURCBQTElTVCAxLjAvL0VOIiAiaHR0cDovL3d3dy5hcHBsZS5jb20vRFREcy9Qcm9wZXJ0eUxpc3QtMS4wLmR0ZCI+CjxwbGlzdCB2ZXJzaW9uPSIxLjAiPgo8ZGljdD4KCTxrZXk+dW5pY29kZTwva2V5PgoJPHN0cmluZz7wn5iAICZsdDsmYW1wOyZndDsgJnF1b3Q7ICZhcG9zOyAmIzEzOwoJIAE8L3N0cmluZz4KPC9kaWN0Pgo8L3BsaXN0Pg=="
+  },
+  {
+    "binary": "YnBsaXN0MDDRAQJUZGVlcNEDBFFh0QUGUWLRBwhRY6EJ0QoLUWRQCAsQExUYGh0fISQmAAAAAAAAAQEAAAAAAAAADAAAAAAAAAAAAAAAAAAAACc=",
+    "dump": "dict 1\n  key \"deep\"\n  dict 1\n    key \"a\"\n    dict 1\n      key \"b\"\n      dict 1\n        key \"c\"\n        array 1\n          dict 1\n            key \"d\"\n            string \"\"",
+    "json": "{\"deep\":{\"a\":{\"b\":{\"c\":[{\"d\":null}]}}}}",
+    "name": "json_08",
+    "xml": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPCFET0NUWVBFIHBsaXN0IFBVQkxJQyAiLS8vQXBwbGUvL0RURCBQTElTVCAxLjAvL0VOIiAiaHR0cDovL3d3dy5hcHBsZS5jb20vRFREcy9Qcm9wZXJ0eUxpc3QtMS4wLmR0ZCI+CjxwbGlzdCB2ZXJzaW9uPSIxLjAiPgo8ZGljdD4KCTxrZXk+ZGVlcDwva2V5PgoJPGRpY3Q+CgkJPGtleT5hPC9rZXk+CgkJPGRpY3Q+CgkJCTxrZXk+Yjwva2V5PgoJCQk8ZGljdD4KCQkJCTxrZXk+Yzwva2V5PgoJCQkJPGFycmF5PgoJCQkJCTxkaWN0PgoJCQkJCQk8a2V5PmQ8L2tleT4KCQkJCQkJPHN0cmluZz48L3N0cmluZz4KCQkJCQk8L2RpY3Q+CgkJCQk8L2FycmF5PgoJCQk8L2RpY3Q+CgkJPC9kaWN0PgoJPC9kaWN0Pgo8L2RpY3Q+CjwvcGxpc3Q+"
+  },
+  {
+    "binary": "YnBsaXN0MDDUAQIDBAUGBwhTYmlnUWZRZ1NuZWcTf/////////8jREsa5Nbi71AjPnrX8pq8r0gTgAAAAAAAAAAIERUXGR0mLzgAAAAAAAABAQAAAAAAAAAJAAAAAAAAAAAAAAAAAAAAQQ==",
+    "dump": "dict 4\n  key \"big\"\n  int 9223372036854775807\n  key \"f\"\n  real 444b1ae4d6e2ef50\n  key \"g\"\n  real 3e7ad7f29abcaf48\n  key \"neg\"\n  int -9223372036854775808",
+    "json": "{\"big\":9223372036854775807,\"neg\":-9223372036854775808,\"f\":1e21,\"g\":1.0e-7}",
+    "name": "json_09",
+    "xml": "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPCFET0NUWVBFIHBsaXN0IFBVQkxJQyAiLS8vQXBwbGUvL0RURCBQTElTVCAxLjAvL0VOIiAiaHR0cDovL3d3dy5hcHBsZS5jb20vRFREcy9Qcm9wZXJ0eUxpc3QtMS4wLmR0ZCI+CjxwbGlzdCB2ZXJzaW9uPSIxLjAiPgo8ZGljdD4KCTxrZXk+YmlnPC9rZXk+Cgk8aW50ZWdlcj45MjIzMzcyMDM2ODU0Nzc1ODA3PC9pbnRlZ2VyPgoJPGtleT5mPC9rZXk+Cgk8cmVhbD4xMDAwMDAwMDAwMDAwMDAwMDAwMDAwPC9yZWFsPgoJPGtleT5nPC9rZXk+Cgk8cmVhbD4wLjAwMDAwMDE8L3JlYWw+Cgk8a2V5Pm5lZzwva2V5PgoJPGludGVnZXI+LTkyMjMzNzIwMzY4NTQ3NzU4MDg8L2ludGVnZXI+CjwvZGljdD4KPC9wbGlzdD4="
+  }
+]

@@ -1,0 +1,3 @@
+== open
+=> err stored ADI device_id in STATE_DIR/device_id is invalid; refusing to overwrite
+file device_id 15 8c59cd2da249e9f1

@@ -1,0 +1,562 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">iOS Store</string>
+    <string name="download_channel">Downloads</string>
+
+    <!-- Bottom navigation -->
+    <string name="tab_discover">Discover</string>
+    <string name="tab_library">Library</string>
+    <string name="tab_downloads">Downloads</string>
+    <string name="tab_me">Me</string>
+
+    <!-- Common actions -->
+    <string name="action_download">Get</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_install">Install</string>
+    <string name="action_more">More</string>
+    <string name="action_back">Back</string>
+    <string name="action_close">Close</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_share">Share</string>
+    <string name="action_open_in_browser">Open in browser</string>
+    <string name="action_login">Sign in</string>
+    <string name="action_search">Search</string>
+    <string name="common_loading">Loading…</string>
+    <string name="common_problem">Something went wrong</string>
+    <string name="common_copied">Copied %1$s</string>
+
+    <!-- Discover / search -->
+    <string name="discover_title">Discover</string>
+    <string name="search_placeholder">Search apps, developers, App ID or bundle ID</string>
+    <string name="search_searching">Searching…</string>
+    <string name="search_by_name">By name</string>
+    <string name="search_by_developer">By developer</string>
+    <string name="search_hint_enter">Press enter to search · will match by %1$s</string>
+    <string name="search_recent">Recent searches</string>
+    <string name="search_clear">Clear</string>
+    <string name="search_try_header">Try searching for</string>
+    <string name="search_try">Try</string>
+    <string name="search_kind_keyword">keyword</string>
+    <string name="search_kind_appid">App ID</string>
+    <string name="search_kind_bundle">bundle ID</string>
+    <string name="search_kind_link">App Store link</string>
+    <string name="search_tip_name_title">App name or keyword</string>
+    <string name="search_tip_name_example">Notion</string>
+    <string name="search_tip_dev_title">Developer</string>
+    <string name="search_tip_dev_example">Search, then switch to \"By developer\"</string>
+    <string name="search_tip_appid_title">App ID</string>
+    <string name="search_tip_appid_example">414478124</string>
+    <string name="search_tip_bundle_title">Bundle ID</string>
+    <string name="search_tip_bundle_example">com.tencent.xin</string>
+    <string name="search_tip_link_title">App Store link</string>
+    <string name="search_tip_link_example">Paste a link starting with apps.apple.com</string>
+    <string name="search_found">Found %1$d apps by %2$s</string>
+    <string name="search_empty_title">No results</string>
+    <string name="search_empty">No results for \"%1$s\" in the %2$s App Store\nTry a different term or region</string>
+
+    <!-- Charts -->
+    <string name="charts_loading">Loading %1$s…</string>
+    <string name="charts_empty">No chart data for this category yet</string>
+    <string name="chart_top_free">Top Free</string>
+    <string name="chart_top_paid">Top Paid</string>
+    <string name="chart_top_grossing">Top Grossing</string>
+    <string name="chart_new">New</string>
+    <string name="chart_new_free">New Free</string>
+    <string name="chart_new_paid">New Paid</string>
+
+    <!-- Category picker -->
+    <string name="genre_picker_title">Choose a category</string>
+    <string name="genre_group_apps">Apps</string>
+    <string name="genre_group_games">Games</string>
+
+    <!-- Review sort / search attribute -->
+    <string name="sort_recent">Most recent</string>
+    <string name="sort_helpful">Most helpful</string>
+    <string name="attr_any">App name / keyword</string>
+    <string name="attr_developer">Developer</string>
+
+    <!-- Region picker -->
+    <string name="region_title">Choose App Store region</string>
+    <string name="region_search">Search country/region or code</string>
+    <string name="region_common">Common</string>
+    <string name="region_all">All regions</string>
+
+    <!-- App detail -->
+    <string name="detail_download_latest">Download latest</string>
+    <string name="detail_versions">Versions</string>
+    <string name="detail_reviews">Reviews</string>
+    <string name="detail_get_license">License</string>
+    <string name="detail_getting_license">Getting…</string>
+    <string name="detail_preview">Preview</string>
+    <string name="detail_preview_ipad">Preview (iPad)</string>
+    <string name="detail_whats_new">What’s New</string>
+    <string name="detail_description">Description</string>
+    <string name="detail_information">Information</string>
+    <string name="detail_other_apps">More by %1$s</string>
+    <string name="detail_see_all">All %1$d</string>
+    <string name="detail_expand">Show more</string>
+    <string name="detail_collapse">Show less</string>
+    <string name="detail_copy_bundle">Copy bundle ID</string>
+    <string name="detail_load_failed">Couldn’t load</string>
+    <string name="stat_rating">Rating</string>
+    <string name="stat_count_ratings">%1$s ratings</string>
+    <string name="stat_size">Size</string>
+    <string name="stat_version">Version</string>
+    <string name="stat_age">Age</string>
+    <string name="info_app_id">App ID</string>
+    <string name="info_bundle">Bundle ID</string>
+    <string name="info_developer">Developer</string>
+    <string name="info_seller">Seller</string>
+    <string name="info_price">Price</string>
+    <string name="info_category">Category</string>
+    <string name="info_size">Size</string>
+    <string name="info_compatibility">Compatibility</string>
+    <string name="info_compatibility_value">iOS %1$s or later</string>
+    <string name="info_age_rating">Age rating</string>
+    <string name="info_language">Language</string>
+    <string name="info_languages_count">%1$s +%2$d more</string>
+    <string name="info_updated">Updated</string>
+    <string name="info_released">Released</string>
+    <string name="info_current_version_rating">Current version rating</string>
+    <string name="info_rating_count">%1$.1f (%2$s)</string>
+    <string name="info_game_center">Game Center</string>
+    <string name="info_supported">Supported</string>
+    <string name="info_features">Features</string>
+    <string name="info_region">Store region</string>
+    <string name="detail_app_store_web">App Store page</string>
+    <string name="detail_developer_site">Developer website</string>
+    <string name="price_free">Free</string>
+
+    <!-- Versions -->
+    <string name="versions_title">Version history</string>
+    <string name="versions_loading">Querying the App Store for versions…</string>
+    <string name="versions_need_login">Signing in is required to view version history</string>
+    <string name="versions_count">%1$d versions · tap a version to see its number and date</string>
+    <string name="versions_latest">Latest</string>
+    <string name="versions_label">Version %1$s</string>
+    <string name="versions_released_id">%1$s · ID %2$s</string>
+    <string name="versions_tap_to_load">Tap to load version info</string>
+    <string name="versions_querying">Querying…</string>
+    <string name="versions_empty">No earlier versions available</string>
+    <string name="versions_unavailable">Can’t view right now</string>
+    <string name="versions_get_license_retry">Get free license, then retry</string>
+    <string name="relogin">Sign in again</string>
+
+    <!-- Reviews -->
+    <string name="reviews_title">Reviews</string>
+    <string name="reviews_empty">No reviews in the %1$s region yet — try another region</string>
+    <string name="reviews_load_more">Load more</string>
+    <string name="reviews_all_shown">Showing all %1$d (the App Store returns at most 500)</string>
+    <string name="reviews_helpful">%1$d found this helpful</string>
+
+    <!-- Developer -->
+    <string name="developer_title">Developer</string>
+    <string name="developer_subtitle">%1$s App Store</string>
+    <string name="developer_empty">This developer has no iOS apps in the current region</string>
+    <string name="developer_count">%1$d apps</string>
+
+    <!-- Library -->
+    <string name="library_title">Library</string>
+    <string name="library_subtitle">%1$d iOS apps</string>
+    <string name="library_refresh">Refresh</string>
+    <string name="library_filter">Filter by name or bundle ID</string>
+    <string name="library_not_signed_in_title">Not signed in</string>
+    <string name="library_not_signed_in">Sign in to your Apple account to see every app you’ve bought or redeemed</string>
+    <string name="library_login_button">Sign in to Apple account</string>
+    <string name="library_reading">Reading your purchase history…</string>
+    <string name="library_read_failed">Couldn’t load</string>
+    <string name="library_empty_title">Nothing here yet</string>
+    <string name="library_empty">This account hasn’t bought or redeemed any apps</string>
+    <string name="library_no_match">No apps match \"%1$s\"</string>
+    <string name="library_load_more">Load more (%1$d/%2$d)</string>
+    <string name="library_acquired_on">Acquired %1$s</string>
+    <string name="library_unavailable_region">Unavailable in this region</string>
+
+    <!-- Downloads -->
+    <string name="downloads_title">Downloads</string>
+    <string name="downloads_count">%1$d total</string>
+    <string name="downloads_running">%1$d in progress · %2$d total</string>
+    <string name="downloads_import">Import IPA</string>
+    <string name="downloads_importing">Importing…</string>
+    <string name="downloads_idroid_installed">iDroid installed</string>
+    <string name="downloads_idroid_missing">iDroid not installed</string>
+    <string name="downloads_auth_imported">Decryption authorized</string>
+    <string name="downloads_auth_missing">No decryption authorization</string>
+    <string name="downloads_empty_title">No downloads yet</string>
+    <string name="downloads_empty">Tap Get in Discover or Library,\nthen install to iDroid in one tap</string>
+    <string name="downloads_go_discover">Go to Discover</string>
+    <string name="downloads_imported">Imported %1$s</string>
+    <string name="downloads_import_failed">Import failed: %1$s</string>
+    <string name="downloads_decrypt">Decrypt</string>
+    <string name="downloads_redownload">Re-download</string>
+    <string name="downloads_app_detail">App details</string>
+    <string name="downloads_detail_desc">%1$s app details</string>
+    <string name="downloads_share_decrypted">Share decrypted IPA</string>
+    <string name="downloads_save_decrypted">Save decrypted IPA</string>
+    <string name="downloads_share_original">Share original IPA</string>
+    <string name="downloads_save_original">Save original IPA</string>
+    <string name="downloads_share_ipa">Share IPA</string>
+    <string name="downloads_save_ipa">Save IPA</string>
+    <string name="downloads_saved">Saved %1$s</string>
+    <string name="downloads_save_failed">Save failed</string>
+    <string name="downloads_need_auth">Import FairPlay authorization first</string>
+    <string name="downloads_cant_open_idroid">Couldn’t open iDroid</string>
+    <string name="downloads_idroid_missing_opening">iDroid isn’t installed; opening the download page</string>
+    <string name="downloads_delete_title">Delete \"%1$s\"?</string>
+    <string name="downloads_delete_text">You can remove just the record, or delete the downloaded IPA file too.</string>
+    <string name="downloads_delete_file">Delete file</string>
+    <string name="downloads_delete_record">Remove record only</string>
+    <string name="downloads_encrypted_title">This IPA is still encrypted</string>
+    <string name="downloads_encrypted_text">IPAs from the App Store are FairPlay-encrypted and won’t run in iDroid. Send the encrypted IPA to iDroid anyway?</string>
+    <string name="downloads_send_anyway">Send anyway</string>
+    <!-- Status line -->
+    <string name="status_queued">Queued</string>
+    <string name="status_downloading">Downloading %1$d%% · %2$s / %3$s</string>
+    <string name="status_in_progress">In progress</string>
+    <string name="status_failed">Download failed</string>
+    <string name="status_cancelled">Cancelled</string>
+    <string name="status_decrypted_ready">Decrypted · ready to install</string>
+    <string name="status_not_encrypted_ready">Not encrypted · ready to install</string>
+    <string name="status_decrypting">Decrypting…</string>
+    <string name="status_downloaded_no_auth">Downloaded · encrypted (no authorization)</string>
+    <string name="status_downloaded_auto_off">Downloaded · encrypted (auto-decrypt off)</string>
+    <string name="status_decrypt_failed">Decryption failed</string>
+    <string name="status_downloaded_encrypted">Downloaded · FairPlay encrypted</string>
+    <string name="status_downloaded">Downloaded</string>
+
+    <!-- Stages -->
+    <string name="stage_preparing">Preparing signer</string>
+    <string name="stage_authenticating">Verifying account</string>
+    <string name="stage_metadata">Fetching app info</string>
+    <string name="stage_licensing">Getting free license</string>
+    <string name="stage_downloading">Downloading</string>
+    <string name="stage_processing">Processing package</string>
+    <string name="stage_verifying">Verifying files</string>
+    <string name="stage_publishing">Saving files</string>
+    <string name="stage_decrypting">Decrypting</string>
+    <string name="stage_inspecting">Checking encryption</string>
+    <string name="stage_queued">Queued</string>
+
+    <!-- Me -->
+    <string name="me_title">Me</string>
+    <string name="me_signed_region">%1$s App Store</string>
+    <string name="me_not_signed_in">Not signed in</string>
+    <string name="me_not_signed_in_sub">Sign in to your Apple account to download apps</string>
+    <string name="me_group_prefs">Preferences</string>
+    <string name="me_browse_region">Browsing region</string>
+    <string name="me_auto_license">Automatically get free licenses</string>
+    <string name="me_auto_license_sub">Auto-\"Get\" free apps you haven’t redeemed before</string>
+    <string name="me_auto_decrypt">Decrypt after download</string>
+    <string name="me_auto_decrypt_sub">Requires imported decryption authorization</string>
+    <string name="me_group_fairplay">FairPlay decryption authorization</string>
+    <string name="me_auth_status">Authorization status</string>
+    <string name="me_auth_imported">Imported</string>
+    <string name="me_auth_not_imported">Not imported</string>
+    <string name="me_replace_auth">Replace authorization file</string>
+    <string name="me_import_auth">Import authorization file</string>
+    <string name="me_auth_file_sub">Choose a .fpauth file</string>
+    <string name="me_auth_guide">Authorization guide</string>
+    <string name="me_remove_auth">Remove authorization</string>
+    <string name="me_group_idroid">iDroid</string>
+    <string name="me_idroid_installed_sub">Tap Install after a download to put it on the iOS home screen</string>
+    <string name="me_idroid_version">Version %1$s</string>
+    <string name="me_idroid_missing_sub">Used to run the iOS apps you download</string>
+    <string name="me_idroid_installed">Installed</string>
+    <string name="me_idroid_not_installed">Not installed</string>
+    <string name="me_open_idroid">Open iDroid</string>
+    <string name="me_download_idroid">Download iDroid</string>
+    <string name="me_group_account">Account</string>
+    <string name="me_logout">Sign out</string>
+    <string name="me_group_runtime">Runtime</string>
+    <string name="me_unicorn">Unicorn engine</string>
+    <string name="me_apple_frameworks">Apple frameworks</string>
+    <string name="me_cached">Cached %1$s</string>
+    <string name="me_not_cached">Not cached</string>
+    <string name="me_device_id">Device identifier</string>
+    <string name="me_download_dir">Download folder</string>
+    <string name="me_download_dir_value">App internal storage</string>
+    <string name="me_reverify">Re-verify runtime</string>
+    <string name="me_about">App Store protocol, signing and FairPlay decryption run on-device in a native C++ engine (ported from ipatool-rs, MIT) via JNI.\nOnly downloads apps your Apple ID is entitled to.</string>
+    <string name="me_logout_title">Sign out?</string>
+    <string name="me_logout_text">This removes the Apple account credentials and session stored on this device. Downloaded files are unaffected.</string>
+    <string name="me_logout_failed">Sign-out failed: %1$s</string>
+
+    <!-- Setup -->
+    <string name="setup_title_preparing">Preparing the runtime</string>
+    <string name="setup_title_done">All set</string>
+    <string name="setup_title_failed">Setup didn’t finish</string>
+    <string name="setup_sub_preparing">Needs Apple’s system frameworks (about 119 MB, downloaded once). It keeps going in the background.</string>
+    <string name="setup_sub_done">The runtime is ready. You’re good to go.</string>
+    <string name="setup_sub_failed">Check your connection and tap Retry — nothing already downloaded is lost.</string>
+    <string name="setup_state_done">Done</string>
+    <string name="setup_state_paused">Paused</string>
+    <string name="setup_state_preparing">Preparing</string>
+    <string name="setup_downloaded_of">Downloaded %1$s / %2$s</string>
+    <string name="setup_steps_done">%1$d/%2$d done</string>
+    <string name="setup_show_detail">Show details</string>
+    <string name="setup_hide_detail">Hide details</string>
+    <string name="setup_optional">" (optional)"</string>
+    <string name="setup_start">Get started</string>
+    <string name="setup_preparing_button">Preparing…</string>
+
+    <!-- Login -->
+    <string name="login_title">Sign in to Apple account</string>
+    <string name="login_title_code">Enter verification code</string>
+    <string name="login_subtitle">Sign in to download apps and view your purchases</string>
+    <string name="login_subtitle_code">A code was sent to your trusted device\n%1$s</string>
+    <string name="login_apple_id">Apple ID (email or phone)</string>
+    <string name="login_password">Password</string>
+    <string name="login_code">6-digit code</string>
+    <string name="login_show_password">Show password</string>
+    <string name="login_hide_password">Hide password</string>
+    <string name="login_back_edit">Edit account</string>
+    <string name="login_button">Sign in</string>
+    <string name="login_button_verify">Verify and sign in</string>
+    <string name="login_signing_in">Signing in</string>
+    <string name="login_privacy">Your password and tokens are encrypted on-device with the Android Keystore\nand only sent to Apple</string>
+    <string name="login_skip">Not now, just browse</string>
+    <string name="login_need_credentials">Enter your Apple ID and password</string>
+    <string name="login_need_code">Enter the 6-digit code</string>
+    <string name="login_code_sent">A two-factor code was sent to your trusted device. Enter the 6 digits.</string>
+    <string name="login_code_invalid">The code is invalid or expired — enter it again</string>
+    <string name="login_rejected_reason">Apple rejected the sign-in: %1$s</string>
+    <string name="login_rejected">Apple rejected the sign-in. Check your Apple ID, password, or account status.</string>
+    <string name="login_network">Couldn’t reach Apple’s sign-in service. Check your network or proxy and try again.</string>
+
+    <!-- Genres -->
+    <string name="genre_all">All categories</string>
+    <string name="genre_6014">Games</string>
+    <string name="genre_6000">Business</string>
+    <string name="genre_6017">Education</string>
+    <string name="genre_6016">Entertainment</string>
+    <string name="genre_6015">Finance</string>
+    <string name="genre_6023">Food &amp; Drink</string>
+    <string name="genre_6013">Health &amp; Fitness</string>
+    <string name="genre_6012">Lifestyle</string>
+    <string name="genre_6020">Medical</string>
+    <string name="genre_6011">Music</string>
+    <string name="genre_6010">Navigation</string>
+    <string name="genre_6009">News</string>
+    <string name="genre_6008">Photo &amp; Video</string>
+    <string name="genre_6007">Productivity</string>
+    <string name="genre_6006">Reference</string>
+    <string name="genre_6024">Shopping</string>
+    <string name="genre_6005">Social Networking</string>
+    <string name="genre_6004">Sports</string>
+    <string name="genre_6003">Travel</string>
+    <string name="genre_6002">Utilities</string>
+    <string name="genre_6001">Weather</string>
+    <string name="genre_6018">Books</string>
+    <string name="genre_6021">Newsstand</string>
+    <string name="genre_6022">Catalogs</string>
+    <string name="genre_6025">Stickers</string>
+    <string name="genre_6026">Developer Tools</string>
+    <string name="genre_6027">Graphics &amp; Design</string>
+    <string name="genre_7001">Action</string>
+    <string name="genre_7002">Adventure</string>
+    <string name="genre_7003">Casual</string>
+    <string name="genre_7004">Board</string>
+    <string name="genre_7005">Card</string>
+    <string name="genre_7006">Casino</string>
+    <string name="genre_7007">Dice</string>
+    <string name="genre_7008">Educational</string>
+    <string name="genre_7009">Family</string>
+    <string name="genre_7011">Music</string>
+    <string name="genre_7012">Puzzle</string>
+    <string name="genre_7013">Racing</string>
+    <string name="genre_7014">Role Playing</string>
+    <string name="genre_7015">Simulation</string>
+    <string name="genre_7016">Sports</string>
+    <string name="genre_7017">Strategy</string>
+    <string name="genre_7018">Trivia</string>
+    <string name="genre_7019">Word</string>
+    <!-- Toasts -->
+    <string name="toast_fpauth_imported">Imported FairPlay authorization (%1$s)</string>
+    <string name="toast_fpauth_failed">Couldn\u2019t import .fpauth: %1$s</string>
+    <string name="toast_need_login">Sign in to your Apple account first</string>
+    <string name="toast_queued">Added to downloads: %1$s</string>
+    <string name="notif_env_downloading">Downloading Apple frameworks · %1$s</string>
+    <string name="notif_env_verifying">Verifying Apple frameworks and signer</string>
+    <string name="notif_queued_more">" · %1$d more queued"</string>
+    <string name="detail_not_found">Couldn\u2019t find App ID %1$s in the App Store for %2$s</string>
+    <string name="license_owned">Your account already holds a license for this app</string>
+    <string name="license_acquired">Got a free license — find it in Library</string>
+    <string name="me_auth_import_ok">FairPlay authorization imported</string>
+    <string name="me_about_version">%1$s v%2$s</string>
+
+    <!-- Download & engine error explanations -->
+    <string name="status_failed_reason">Failed · %1$s</string>
+    <string name="downloads_error_detail_show">Details</string>
+    <string name="downloads_error_detail_hide">Hide details</string>
+    <string name="err_title_region">Unavailable in account region</string>
+    <string name="err_msg_region">Not listed in your Apple ID’s %1$s App Store (or it was removed and wasn’t previously purchased). Changing Browsing Region doesn’t change your account region — sign in with an Apple ID from the app’s region.</string>
+    <string name="err_msg_region_generic">Apple reported this app isn’t available for your Apple ID’s region (or it was removed and wasn’t previously purchased). Sign in with an Apple ID from the app’s region.</string>
+    <string name="err_title_paid">Paid app — purchase required</string>
+    <string name="err_msg_paid">Auto-licensing only supports free apps. Buy this app in the official App Store (iPhone/iPad/Mac) with this Apple ID first, then tap Retry.</string>
+    <string name="err_title_subscription">Subscription required</string>
+    <string name="err_msg_subscription">This app requires an active App Store subscription (such as Apple Arcade). Subscribe in the official App Store first, then retry.</string>
+    <string name="err_title_license">App license required</string>
+    <string name="err_msg_license">Your Apple ID doesn’t own this app yet. Enable “Automatically get free licenses” in Me → Preferences, or tap License on the app page first.</string>
+    <string name="err_title_session">Sign-in session expired</string>
+    <string name="err_msg_session">Your Apple ID session expired or your password changed. Sign in again in the Me tab, then retry.</string>
+    <string name="err_title_account_restricted">Apple account restricted</string>
+    <string name="err_msg_account_restricted">Apple reported that this Apple ID is disabled or locked. Resolve the account status with Apple before retrying.</string>
+    <string name="err_title_account_setup">App Store account action required</string>
+    <string name="err_msg_account_setup">Sign in to the official App Store with this Apple ID to accept updated terms or complete account setup, then retry.</string>
+    <string name="err_title_fairplay">Decryption authorization mismatch</string>
+    <string name="err_msg_fairplay">Your imported .fpauth doesn’t match the Apple ID used for this IPA. Export authorization on a Mac signed into the same Apple ID and re-import.</string>
+    <string name="err_title_missing_sinf">Missing FairPlay license (SINF)</string>
+    <string name="err_msg_missing_sinf">This IPA was downloaded without an App Store SINF license and cannot be decrypted. Tap Re-download to fetch a properly licensed copy.</string>
+    <string name="err_title_decrypt_generic">Decryption failed</string>
+    <string name="err_msg_decrypt_generic">Couldn’t decrypt this IPA. Check your FairPlay authorization (.fpauth) or re-download the app.</string>
+    <string name="err_title_storage">Not enough storage</string>
+    <string name="err_msg_storage">This device is running low on storage. Free up space and tap Retry.</string>
+    <string name="err_title_network">Network error</string>
+    <string name="err_msg_network">Couldn’t reach Apple’s servers or the connection dropped. Check your network or proxy and tap Retry (partial downloads resume automatically).</string>
+    <string name="err_title_version">Requested version unavailable</string>
+    <string name="err_msg_version">The selected version is no longer available from Apple. Try downloading the latest version instead.</string>
+    <string name="err_title_temp_unavailable">Temporarily unavailable</string>
+    <string name="err_msg_temp_unavailable">The App Store reported this app is temporarily unavailable. Wait a moment and tap Retry.</string>
+    <string name="err_title_signer">Device verification failed</string>
+    <string name="err_msg_signer">Couldn’t complete Apple device signing verification. Check your network or run “Re-verify runtime” in the Me tab.</string>
+    <string name="err_title_store">App Store rejected request</string>
+    <string name="err_msg_store">Apple returned: %1$s</string>
+    <string name="err_title_generic">Download failed</string>
+    <string name="err_msg_generic">The operation couldn’t complete. Check your account, network, and available storage, then retry.</string>
+
+    <!-- App detail notices -->
+    <string name="detail_download_paid">Download latest · %1$s</string>
+    <string name="detail_download_wrong_region">Wrong region · Can’t download</string>
+    <string name="detail_paid_notice">Paid app (%1$s) — purchase it in the official App Store with this Apple ID first, then download it here.</string>
+    <string name="detail_region_notice">Wrong region: Not listed in your Apple ID’s %1$s App Store — can’t be downloaded with this account.</string>
+    <string name="detail_region_mismatch_notice">Wrong region: Viewing %1$s App Store, which doesn’t match your %2$s Apple ID — this app can’t be downloaded.</string>
+
+    <!-- Region switching & pre-download guards -->
+    <string name="region_account_badge">Account</string>
+    <string name="region_picker_notice">Your Apple ID is in %1$s. Switching to another region is for browsing only — apps in other regions can’t be downloaded.</string>
+    <string name="region_switch_warn_title">Apps in another region can’t be downloaded</string>
+    <string name="region_switch_warn_body">Your signed-in Apple ID belongs to the %1$s App Store. Switching to %2$s is for browsing only — apps in that region can’t be downloaded unless you sign in with a %2$s Apple ID.</string>
+    <string name="region_switch_confirm">Switch anyway</string>
+    <string name="discover_region_banner">Browsing %1$s · Doesn’t match your %2$s Apple ID (can’t download)</string>
+    <string name="discover_region_switch_back">Switch back</string>
+    <string name="me_browse_region_mismatch">Differs from your %1$s Apple ID · browse only</string>
+    <string name="app_item_wrong_region">Wrong region (%1$s ID) · Can’t download</string>
+    <string name="app_item_wrong_region_paid">Wrong region · Can’t download · Paid (%1$s)</string>
+    <string name="app_item_paid_notice">Paid app · Buy in App Store first to download here</string>
+    <string name="app_item_paid_btn">Paid</string>
+    <string name="app_item_wrong_region_btn">Wrong region</string>
+    <string name="guard_region_title">Wrong region — can’t download</string>
+    <string name="guard_region_body">“%1$s” is from the %2$s App Store, which doesn’t match your Apple ID’s %3$s region, so it can’t be downloaded.\n\nSwitch back to %3$s, or sign in with a %2$s Apple ID.</string>
+    <string name="guard_region_switch_btn">Switch to %1$s</string>
+    <string name="guard_paid_title">Buy in App Store first</string>
+    <string name="guard_paid_body">“%1$s” is a paid app%2$s. Please purchase and download it in the official App Store (iPhone / iPad / Mac) with this Apple ID first, then you can download it here.</string>
+    <string name="guard_paid_already_bought">Already bought · Download</string>
+    <string name="action_got_it">Got it</string>
+
+    <!-- Live download button states & deduplication -->
+    <string name="btn_queued">Queued</string>
+    <string name="btn_downloading">Downloading</string>
+    <string name="btn_decrypting">Decrypting</string>
+    <string name="btn_downloaded">Downloaded</string>
+    <string name="detail_btn_queued">Queued for download…</string>
+    <string name="detail_btn_downloading_pct">Downloading · %1$d%%</string>
+    <string name="detail_btn_downloading">Downloading…</string>
+    <string name="detail_btn_decrypting">Decrypting…</string>
+    <string name="detail_btn_downloaded">Downloaded · v%1$s</string>
+    <string name="detail_btn_downloaded_plain">Downloaded</string>
+    <string name="detail_downloaded_hint">This version is already downloaded — tap to open Downloads</string>
+    <string name="toast_already_downloading">%1$s is already downloading</string>
+    <string name="toast_already_downloaded">%1$s %2$s is already downloaded — no need to download again</string>
+    <string name="toast_already_downloaded_plain">%1$s is already downloaded — no need to download again</string>
+    <string name="detail_screenshot_desc">Preview screenshot %1$d of %2$d</string>
+
+    <!-- FairPlay guide -->
+    <string name="fp_title">FairPlay Authorization</string>
+    <string name="fp_skip">Later</string>
+    <string name="fp_done">Done</string>
+    <string name="fp_enter_home">Continue</string>
+    <string name="fp_status_ready">Authorization ready</string>
+    <string name="fp_status_ready_sub">%1$s · IPAs decrypt automatically</string>
+    <string name="fp_status_ready_sub_plain">IPAs decrypt automatically</string>
+    <string name="fp_status_pending">Authorization needed</string>
+    <string name="fp_status_pending_sub">Run once on an Apple Silicon Mac to decrypt IPAs</string>
+    <string name="fp_status_preparing">Preparing Mac tool…</string>
+    <string name="fp_prepare_failed">Tool setup failed: %1$s</string>
+    <string name="fp_import_failed">Import failed: %1$s</string>
+    <string name="fp_imported_via">Imported via %1$s (%2$s)</string>
+    <string name="fp_imported">Imported FairPlay authorization (%1$s)</string>
+    <string name="fp_source_adb">ADB</string>
+    <string name="fp_source_lan">Wi-Fi</string>
+    <string name="fp_tab_adb">USB / ADB</string>
+    <string name="fp_tab_lan">Wi-Fi</string>
+    <string name="fp_tab_share">Share</string>
+    <string name="fp_copy">Copy</string>
+    <string name="fp_copied_command">command</string>
+    <string name="fp_copied_url">link</string>
+    <string name="fp_copied_step">step %1$d command</string>
+    <string name="fp_adb_title">One-command setup</string>
+    <string name="fp_adb_listening">Listening</string>
+    <string name="fp_adb_scan_desc">Scan ADB folder now</string>
+    <string name="fp_adb_scanning">Checking ADB folder for .fpauth…</string>
+    <string name="fp_adb_desc">Connect via USB with debugging on, then run in Mac Terminal:</string>
+    <string name="fp_adb_steps_show">Step-by-step commands</string>
+    <string name="fp_adb_steps_hide">Hide step-by-step</string>
+    <string name="fp_adb_step1">Pull tool to Mac</string>
+    <string name="fp_adb_step2">Generate .fpauth on Mac</string>
+    <string name="fp_adb_step3">Push back (auto-imports)</string>
+    <string name="fp_lan_title">Wi-Fi transfer</string>
+    <string name="fp_lan_running">Running</string>
+    <string name="fp_lan_no_wifi">No Wi-Fi</string>
+    <string name="fp_lan_starting">Starting local server…</string>
+    <string name="fp_lan_failed">Couldn’t start server: %1$s</string>
+    <string name="fp_lan_refresh_desc">Refresh address</string>
+    <string name="fp_lan_desc">On the same Wi-Fi, open the link on Mac or run the Terminal command:</string>
+    <string name="fp_lan_browser_label">Browser link</string>
+    <string name="fp_lan_terminal_label">Terminal one-liner</string>
+    <string name="fp_lan_usb_tip">Wi-Fi isolated? Run adb forward tcp:%1$d tcp:%1$d and open %2$s</string>
+    <string name="fp_share_step1">Send tool to Mac</string>
+    <string name="fp_share_step1_desc">Via LocalSend, Quick Share, chat, or USB transfer.</string>
+    <string name="fp_share_btn">Share</string>
+    <string name="fp_share_save_btn">Save file</string>
+    <string name="fp_share_saved">Saved to %1$s</string>
+    <string name="fp_share_save_failed">Save failed: %1$s</string>
+    <string name="fp_share_not_ready">Tool is still preparing, please wait</string>
+    <string name="fp_share_chooser">Share %1$s to Mac</string>
+    <string name="fp_share_failed">Share failed: %1$s</string>
+    <string name="fp_share_step2">Generate .fpauth on Mac</string>
+    <string name="fp_share_step2_desc">In the tool’s folder, run:</string>
+    <string name="fp_share_step3">Import .fpauth</string>
+    <string name="fp_share_step3_desc">Send authorization.fpauth back and pick it here, or share it directly to this app.</string>
+    <string name="fp_pick_btn">Choose authorization.fpauth</string>
+    <string name="fp_pick_shortcut">Already have a .fpauth file? Choose file</string>
+    <string name="fp_tips_title">Requirements &amp; tips</string>
+    <string name="fp_tips_body">• Requires an Apple Silicon Mac (M1–M4) signed into Mac App Store with the same Apple ID.\n• Install at least one iOS app from Mac App Store on that Mac first.\n• sudo is required to read macOS FairPlay state; one import works for future downloads.</string>
+
+    <!-- Parallel downloads -->
+    <string name="stage_decrypt_queued">Waiting to decrypt</string>
+    <string name="notif_parallel_title">Downloading %1$d apps</string>
+    <string name="downloads_running_and_queued">%1$d downloading · %2$d queued · %3$d total</string>
+    <string name="downloads_parallel_pill">%1$d parallel</string>
+    <string name="me_parallel_downloads">Parallel downloads</string>
+    <string name="me_parallel_downloads_sub">Download multiple apps at once to speed up batch downloads</string>
+    <string name="me_parallel_downloads_value">%1$d tasks</string>
+    <string name="me_parallel_downloads_dialog_title">Parallel downloads</string>
+    <string name="me_parallel_downloads_dialog_desc">Higher concurrency downloads multiple apps simultaneously. Recommended: 3.</string>
+    <string name="me_parallel_option_single">1 task (sequential)</string>
+    <string name="me_parallel_option_recommended">%1$d tasks (recommended)</string>
+
+    <!-- Open source licenses -->
+    <string name="me_open_source_licenses">Open source licenses</string>
+    <string name="licenses_title">Open source licenses</string>
+    <string name="licenses_intro">This app is open-source software and incorporates third-party components whose copyright notices and license terms are included below.</string>
+    <string name="licenses_section_app">This app</string>
+    <string name="licenses_section_ported">Upstream &amp; ported projects</string>
+    <string name="licenses_section_android">Android &amp; Kotlin libraries</string>
+    <string name="licenses_section_rust">Built-in Mac tool (fpauth-cli)</string>
+    <string name="licenses_section_native">Native runtime</string>
+    <string name="licenses_section_texts">Full license texts</string>
+    <string name="licenses_section_trademarks">Trademarks</string>
+    <string name="licenses_trademarks_body">Apple, App Store, FairPlay, iOS, iPadOS, macOS, and iPhone are trademarks of Apple Inc., registered in the U.S. and other countries. Android is a trademark of Google LLC. This project is an independent open-source project and is not affiliated with, endorsed by, or sponsored by Apple Inc. or Google LLC.</string>
+    <string name="licenses_tap_to_view">Tap to view full license text</string>
+</resources>

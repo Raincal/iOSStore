@@ -1,0 +1,35 @@
+# Gradle & Kotlin
+.gradle/
+.kotlin/
+build/
+/app/build/
+/app/.cxx/
+/fpauth-cli/build/
+local.properties
+
+# Prebuilt native libraries (built locally via scripts/build-native.sh)
+/app/src/main/jniLibs/
+
+# Rust build output
+/fpauth-cli/rust/target/
+
+# IDE & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+compile_commands.json
+
+# Logs
+*.log
+
+# Build artifacts, signing keys & private user data
+*.apk
+*.aab
+*.ipa
+*.fpauth
+*.sidb
+*.jks
+*.keystore
+*.p12
+keystore.properties

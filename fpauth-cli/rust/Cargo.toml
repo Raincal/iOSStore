@@ -1,0 +1,33 @@
+[package]
+name = "ipadownload-fpauth"
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+description = "Standalone macOS CLI for exporting authenticated FairPlay authorization (.fpauth) files, integrated from ipatool-rs"
+publish = false
+
+[[bin]]
+name = "ipadownload-fpauth"
+path = "src/main.rs"
+
+[dependencies]
+aes = { version = "0.8", features = ["zeroize"] }
+anyhow = "1.0"
+libc = "0.2"
+md-5 = "0.10"
+plist = "1.10"
+sha2 = "0.10"
+subtle = "2.6"
+tempfile = "3.27"
+zeroize = "1.9"
+
+[dev-dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "symbols"

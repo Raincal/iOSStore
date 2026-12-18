@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Soft multi-layer drop shadow beneath the Liquid-Glass shopping bag -->
+    <group android:translateY="3.8">
+        <path android:pathData="M40.80,40.20 H67.20 A10.80,10.80 0 0,1 78.00,51.00 V66.40 A10.80,10.80 0 0,1 67.20,77.20 H40.80 A10.80,10.80 0 0,1 30.00,66.40 V51.00 A10.80,10.80 0 0,1 40.80,40.20Z" android:fillColor="#0A061D6E" />
+    </group>
+    <group android:translateY="2.4">
+        <path android:pathData="M40.80,40.20 H67.20 A10.80,10.80 0 0,1 78.00,51.00 V66.40 A10.80,10.80 0 0,1 67.20,77.20 H40.80 A10.80,10.80 0 0,1 30.00,66.40 V51.00 A10.80,10.80 0 0,1 40.80,40.20Z" android:fillColor="#14061D6E" />
+    </group>
+    <group android:translateY="1.2">
+        <path android:pathData="M40.80,40.20 H67.20 A10.80,10.80 0 0,1 78.00,51.00 V66.40 A10.80,10.80 0 0,1 67.20,77.20 H40.80 A10.80,10.80 0 0,1 30.00,66.40 V51.00 A10.80,10.80 0 0,1 40.80,40.20Z" android:fillColor="#24061D6E" />
+    </group>
+
+    <!-- Shopping bag handle (clipped cleanly at top edge of glass bag) -->
+    <group>
+        <clip-path android:pathData="M0,0 H108 V40.4 H0 Z" />
+        <group android:translateY="1.2">
+            <path
+                android:pathData="M44.4,40.4 V38.5 C44.4,33.1 48.5,29.8 54.0,29.8 C59.5,29.8 63.6,33.1 63.6,38.5 V40.4"
+                android:strokeColor="#24061D6E"
+                android:strokeWidth="3.8"
+                android:strokeLineCap="butt" />
+        </group>
+        <path
+            android:pathData="M44.4,40.4 V38.5 C44.4,33.1 48.5,29.8 54.0,29.8 C59.5,29.8 63.6,33.1 63.6,38.5 V40.4"
+            android:strokeWidth="3.45"
+            android:strokeLineCap="butt">
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="54"
+                    android:startY="29"
+                    android:endX="54"
+                    android:endY="41">
+                    <item android:offset="0.0" android:color="#FAFFFFFF" />
+                    <item android:offset="1.0" android:color="#BDD8F2FF" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+
+    <!-- Frosted Liquid-Glass shopping bag body -->
+    <path android:pathData="M40.80,40.20 H67.20 A10.80,10.80 0 0,1 78.00,51.00 V66.40 A10.80,10.80 0 0,1 67.20,77.20 H40.80 A10.80,10.80 0 0,1 30.00,66.40 V51.00 A10.80,10.80 0 0,1 40.80,40.20Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="37"
+                android:startY="40"
+                android:endX="71"
+                android:endY="77">
+                <item android:offset="0.0" android:color="#57FFFFFF" />
+                <item android:offset="0.48" android:color="#26FFFFFF" />
+                <item android:offset="1.0" android:color="#1A9AD8FF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Top inner glass specular highlight sheen -->
+    <path android:pathData="M40.00,41.40 H68.00 A8.60,8.60 0 0,1 76.60,50.00 V50.00 A8.60,8.60 0 0,1 68.00,58.60 H40.00 A8.60,8.60 0 0,1 31.40,50.00 V50.00 A8.60,8.60 0 0,1 40.00,41.40Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="54"
+                android:startY="41.4"
+                android:endX="54"
+                android:endY="58.6">
+                <item android:offset="0.0" android:color="#42FFFFFF" />
+                <item android:offset="1.0" android:color="#00FFFFFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Crisp specular glass rim -->
+    <path
+        android:pathData="M40.80,40.20 H67.20 A10.80,10.80 0 0,1 78.00,51.00 V66.40 A10.80,10.80 0 0,1 67.20,77.20 H40.80 A10.80,10.80 0 0,1 30.00,66.40 V51.00 A10.80,10.80 0 0,1 40.80,40.20Z"
+        android:strokeWidth="1.5">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="36"
+                android:startY="40"
+                android:endX="72"
+                android:endY="77">
+                <item android:offset="0.0" android:color="#DBFFFFFF" />
+                <item android:offset="0.48" android:color="#4DFFFFFF" />
+                <item android:offset="1.0" android:color="#5CFFFFFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Soft multi-layer cast shadow beneath the sculpted App Store 'A' -->
+    <group android:translateY="2.8">
+        <path android:pathData="M56.48,47.62 L46.50,64.89 A2.25,2.25 0 0,1 42.60,62.64 L52.57,45.36 A2.25,2.25 0 0,1 56.48,47.62Z" android:fillColor="#0C061D6E" />
+        <path android:pathData="M42.23,72.29 A2.25,2.25 0 0,1 38.33,70.04 L39.43,68.13 Q39.80,67.49 40.53,67.49 L44.27,67.49 Q45.00,67.49 44.64,68.13Z" android:fillColor="#0C061D6E" />
+        <path android:pathData="M38.60,66.02 A2.25,2.25 0 0,1 38.60,61.51 L57.07,61.51 Q57.81,61.51 58.18,62.15 L60.04,65.39 Q60.41,66.02 59.68,66.02Z" android:fillColor="#0C061D6E" />
+        <path android:pathData="M63.45,61.51 L69.40,61.51 A2.25,2.25 0 0,1 69.40,66.02 L63.45,66.02 A2.25,2.25 0 0,1 63.45,61.51Z" android:fillColor="#0C061D6E" />
+        <path android:pathData="M55.43,45.36 L69.67,70.04 A2.25,2.25 0 0,1 65.77,72.29 L51.52,47.62 A2.25,2.25 0 0,1 55.43,45.36Z" android:fillColor="#0C061D6E" />
+    </group>
+    <group android:translateY="1.7">
+        <path android:pathData="M56.48,47.62 L46.50,64.89 A2.25,2.25 0 0,1 42.60,62.64 L52.57,45.36 A2.25,2.25 0 0,1 56.48,47.62Z" android:fillColor="#16061D6E" />
+        <path android:pathData="M42.23,72.29 A2.25,2.25 0 0,1 38.33,70.04 L39.43,68.13 Q39.80,67.49 40.53,67.49 L44.27,67.49 Q45.00,67.49 44.64,68.13Z" android:fillColor="#16061D6E" />
+        <path android:pathData="M38.60,66.02 A2.25,2.25 0 0,1 38.60,61.51 L57.07,61.51 Q57.81,61.51 58.18,62.15 L60.04,65.39 Q60.41,66.02 59.68,66.02Z" android:fillColor="#16061D6E" />
+        <path android:pathData="M63.45,61.51 L69.40,61.51 A2.25,2.25 0 0,1 69.40,66.02 L63.45,66.02 A2.25,2.25 0 0,1 63.45,61.51Z" android:fillColor="#16061D6E" />
+        <path android:pathData="M55.43,45.36 L69.67,70.04 A2.25,2.25 0 0,1 65.77,72.29 L51.52,47.62 A2.25,2.25 0 0,1 55.43,45.36Z" android:fillColor="#16061D6E" />
+    </group>
+    <group android:translateY="0.85">
+        <path android:pathData="M56.48,47.62 L46.50,64.89 A2.25,2.25 0 0,1 42.60,62.64 L52.57,45.36 A2.25,2.25 0 0,1 56.48,47.62Z" android:fillColor="#24061D6E" />
+        <path android:pathData="M42.23,72.29 A2.25,2.25 0 0,1 38.33,70.04 L39.43,68.13 Q39.80,67.49 40.53,67.49 L44.27,67.49 Q45.00,67.49 44.64,68.13Z" android:fillColor="#24061D6E" />
+        <path android:pathData="M38.60,66.02 A2.25,2.25 0 0,1 38.60,61.51 L57.07,61.51 Q57.81,61.51 58.18,62.15 L60.04,65.39 Q60.41,66.02 59.68,66.02Z" android:fillColor="#24061D6E" />
+        <path android:pathData="M63.45,61.51 L69.40,61.51 A2.25,2.25 0 0,1 69.40,66.02 L63.45,66.02 A2.25,2.25 0 0,1 63.45,61.51Z" android:fillColor="#24061D6E" />
+        <path android:pathData="M55.43,45.36 L69.67,70.04 A2.25,2.25 0 0,1 65.77,72.29 L51.52,47.62 A2.25,2.25 0 0,1 55.43,45.36Z" android:fillColor="#24061D6E" />
+    </group>
+
+    <!-- Back layer of woven 'A': left diagonal (upper + detached lower foot) and right crossbar tail -->
+    <path android:pathData="M56.48,47.62 L46.50,64.89 A2.25,2.25 0 0,1 42.60,62.64 L52.57,45.36 A2.25,2.25 0 0,1 56.48,47.62Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="44"
+                android:startY="45"
+                android:endX="64"
+                android:endY="74">
+                <item android:offset="0.0" android:color="#FFF7FBFF" />
+                <item android:offset="1.0" android:color="#FFD8EAFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M42.23,72.29 A2.25,2.25 0 0,1 38.33,70.04 L39.43,68.13 Q39.80,67.49 40.53,67.49 L44.27,67.49 Q45.00,67.49 44.64,68.13Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="44"
+                android:startY="45"
+                android:endX="64"
+                android:endY="74">
+                <item android:offset="0.0" android:color="#FFF7FBFF" />
+                <item android:offset="1.0" android:color="#FFD8EAFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M63.45,61.51 L69.40,61.51 A2.25,2.25 0 0,1 69.40,66.02 L63.45,66.02 A2.25,2.25 0 0,1 63.45,61.51Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="44"
+                android:startY="45"
+                android:endX="64"
+                android:endY="74">
+                <item android:offset="0.0" android:color="#FFF7FBFF" />
+                <item android:offset="1.0" android:color="#FFD8EAFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle ambient occlusion shadows where front bars cross over back bars -->
+    <group>
+        <clip-path android:pathData="M56.48,47.62 L46.50,64.89 A2.25,2.25 0 0,1 42.60,62.64 L52.57,45.36 A2.25,2.25 0 0,1 56.48,47.62Z" />
+        <group android:translateX="-0.65" android:translateY="1.1">
+            <path android:pathData="M55.43,45.36 L69.67,70.04 A2.25,2.25 0 0,1 65.77,72.29 L51.52,47.62 A2.25,2.25 0 0,1 55.43,45.36Z" android:fillColor="#2E073194" />
+        </group>
+        <group android:translateY="-0.9">
+            <path android:pathData="M38.60,66.02 A2.25,2.25 0 0,1 38.60,61.51 L57.07,61.51 Q57.81,61.51 58.18,62.15 L60.04,65.39 Q60.41,66.02 59.68,66.02Z" android:fillColor="#26073194" />
+        </group>
+    </group>
+    <group>
+        <clip-path android:pathData="M63.45,61.51 L69.40,61.51 A2.25,2.25 0 0,1 69.40,66.02 L63.45,66.02 A2.25,2.25 0 0,1 63.45,61.51Z" />
+        <group android:translateX="1.1" android:translateY="0.7">
+            <path android:pathData="M55.43,45.36 L69.67,70.04 A2.25,2.25 0 0,1 65.77,72.29 L51.52,47.62 A2.25,2.25 0 0,1 55.43,45.36Z" android:fillColor="#38073194" />
+        </group>
+    </group>
+
+    <!-- Mid layer: left main horizontal crossbar -->
+    <path android:pathData="M38.60,66.02 A2.25,2.25 0 0,1 38.60,61.51 L57.07,61.51 Q57.81,61.51 58.18,62.15 L60.04,65.39 Q60.41,66.02 59.68,66.02Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="36"
+                android:startY="45"
+                android:endX="72"
+                android:endY="74">
+                <item android:offset="0.0" android:color="#FFFFFFFF" />
+                <item android:offset="0.72" android:color="#FFF6FAFF" />
+                <item android:offset="1.0" android:color="#FFE3F0FF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Front layer: continuous right diagonal bar -->
+    <path android:pathData="M55.43,45.36 L69.67,70.04 A2.25,2.25 0 0,1 65.77,72.29 L51.52,47.62 A2.25,2.25 0 0,1 55.43,45.36Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="44"
+                android:startY="45"
+                android:endX="70"
+                android:endY="74">
+                <item android:offset="0.0" android:color="#FFFFFFFF" />
+                <item android:offset="0.72" android:color="#FFF6FAFF" />
+                <item android:offset="1.0" android:color="#FFE3F0FF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>
