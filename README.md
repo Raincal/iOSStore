@@ -71,11 +71,28 @@ scripts/build-native.sh
 
 # 2. Build the APK: Gradle compiles libipaengine.so through externalNativeBuild (CMake)
 #    and the bundled macOS authorization tool through :fpauth-cli (step 1 runs automatically if Unicorn is missing)
-./gradlew assembleDebug        # or assembleRelease (debug-signed by default; configure your own signing for distribution)
+./gradlew assembleDebug        # or assembleRelease (see "Releases and signing" below)
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
 Only `arm64-v8a` devices are supported, with `minSdk 26`.
+
+The version comes from git: `versionName` is the latest `v*` tag (`v1.2.0` gives `1.2.0`, later commits `1.2.0-3-gabc1234`) and `versionCode` is the number of commits. The `VERSION_NAME` / `VERSION_CODE` environment variables override them.
+
+### Releases and signing
+
+[`.github/workflows/apk.yml`](.github/workflows/apk.yml) builds the signed release APK on an Apple silicon macOS runner for every push, pull request and manual run, and keeps it as the run's artifact:
+
+- Pushing a `v*` tag (`git tag v1.0.0 && git push origin v1.0.0`) publishes the APK, its SHA-256 and Unicorn's source archive as that tag's GitHub release, marked as the latest.
+- Every build of `main` updates the `beta` pre-release (its tag moves to the commit) with `iOSStore-beta.apk`.
+
+Debug and release builds are both signed with the project key `build/debug.keystore` (git-ignored; alias `debug`, passwords `android`), never with `~/.android/debug.keystore`, so every build installs over the previous one. Where the file is missing (a fresh clone), the build makes a new key, whose builds do not install over the project's releases. In CI the key comes from the repository secret `ANDROID_KEYSTORE`, which holds the keystore in base64:
+
+```sh
+base64 -i build/debug.keystore | gh secret set ANDROID_KEYSTORE
+```
+
+Without the secret (for example in pull requests from forks), a key made for the run signs the APK and nothing is published. Keep a backup of `build/debug.keystore`: a release signed with any other key cannot be installed over existing installs.
 
 ## Project structure
 

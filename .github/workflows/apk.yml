@@ -1,0 +1,242 @@
+# Builds the signed release APK and keeps it as the run's artifact, following tiann/iDroid's
+# apk.yml. A tag v* also publishes it as that tag's release, marked as the latest one (not a
+# pre-release).
+#
+# A build of main (a push, or a run by hand) is the beta: the pre-release "beta", with its tag
+# moved to the commit, its APK always named iOSStore-beta.apk and its title "iOS Store beta
+# VERSION".
+#
+# It runs on an Apple silicon Mac: :fpauth-cli bundles an aarch64-apple-darwin command-line
+# tool, which only a macOS host builds and signs (ad hoc). The image has the Android SDK,
+# NDK r29, Rust, CMake and Ninja; only SDK CMake 3.22.1 (externalNativeBuild) is installed here.
+#
+# Signing: the repository secret ANDROID_KEYSTORE (build/debug.keystore, base64) signs with the
+# project's key, so each release installs over the last one (app/build.gradle.kts). Without it
+# (pull requests from forks) a key made for the run signs it, and neither a tag nor the beta is
+# published that way.
+#
+# The APK bundles Unicorn (libunicorn.so, GPLv2), so every release also carries the exact
+# Unicorn source it was built from (scripts/build-unicorn-android.sh checks its SHA-256).
+name: APK
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths-ignore: ['**/*.md', 'LICENSE', '.gitignore', '.gitattributes']
+  pull_request:
+    paths-ignore: ['**/*.md', 'LICENSE', '.gitignore', '.gitattributes']
+  workflow_dispatch:
+
+# A newer push to a pull request cancels its older run. A run on main or a tag runs to the end:
+# pushes to main wait while one builds, and only the newest waits, since it is the next beta.
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  NDK_VERSION: 29.0.14206865
+  CMAKE_VERSION: 3.22.1
+
+jobs:
+  build:
+    runs-on: macos-26   # arm64
+    timeout-minutes: 60
+    outputs:
+      signed: ${{ steps.key.outputs.signed }}
+      version: ${{ steps.apk.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # all history and tags: the app's version comes from them (app/build.gradle.kts)
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - name: Toolchains
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          NDK="$ANDROID_HOME/ndk/$NDK_VERSION"
+          CMAKE="$ANDROID_HOME/cmake/$CMAKE_VERSION/bin/cmake"
+          # `yes` ends on SIGPIPE when sdkmanager is done: only sdkmanager's status counts.
+          [ -d "$NDK" ] || { yes || true; } | "$SDKMANAGER" --install "ndk;$NDK_VERSION" >/dev/null
+          [ -x "$CMAKE" ] || { yes || true; } | "$SDKMANAGER" --install "cmake;$CMAKE_VERSION" >/dev/null
+          test -d "$NDK" && test -x "$CMAKE"
+          # The image's default NDK is an older one: scripts/build-unicorn-android.sh takes this.
+          echo "ANDROID_NDK_HOME=$NDK" >> "$GITHUB_ENV"
+          command -v ninja >/dev/null || brew install ninja
+          cargo --version
+          echo "UNICORN_VERSION=$(sed -n 's/^VERSION=//p' scripts/build-unicorn-android.sh)" >> "$GITHUB_ENV"
+
+      # Unicorn built with the NDK (scripts/build-native.sh), kept per NDK and build script. Its
+      # headers and source archive are kept with it: the engine compiles against the headers,
+      # and the archive goes with every release.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            build/unicorn-android-${{ env.UNICORN_VERSION }}-arm64-v8a
+            build/unicorn-src/unicorn-${{ env.UNICORN_VERSION }}.tar.gz
+            build/unicorn-src/unicorn-${{ env.UNICORN_VERSION }}/include
+          key: unicorn-${{ env.UNICORN_VERSION }}-ndk-${{ env.NDK_VERSION }}-${{ hashFiles('scripts/build-unicorn-android.sh', 'scripts/build-native.sh') }}
+      - name: Unicorn
+        run: |
+          scripts/build-native.sh
+          test -f "build/unicorn-src/unicorn-$UNICORN_VERSION/include/unicorn/unicorn.h"
+
+      # The dependencies and target directory of :fpauth-cli's Rust build (Gradle runs it).
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            fpauth-cli/build/cargo-target
+          key: cargo-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('fpauth-cli/rust/Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Signing key
+        id: key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+        run: |
+          mkdir -p build
+          if [ -n "$KEYSTORE" ]; then
+            printf '%s' "$KEYSTORE" | base64 --decode > build/debug.keystore
+            # A secret that is not the key fails here, not in the middle of the build.
+            keytool -list -keystore build/debug.keystore -storepass android -alias debug >/dev/null
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            echo "::error::a release needs the project's key (secret ANDROID_KEYSTORE)"; exit 1
+          else
+            echo "::warning::no ANDROID_KEYSTORE secret: signed with a key made for this run"
+          fi
+
+      - name: APK
+        id: apk
+        run: |
+          ./gradlew --stacktrace :app:assembleRelease :app:testReleaseUnitTest
+          APK=app/build/outputs/apk/release/app-release.apk
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$BT/apksigner" verify --print-certs "$APK"
+          VERSION=$("$BT/aapt2" dump badging "$APK" | sed -n "s/^package: .* versionName='\([^']*\)'.*/\1/p")
+          [ -n "$VERSION" ]
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Version $VERSION"
+          NAME=iOSStore-${GITHUB_REF_NAME//\//-}
+          [[ "$GITHUB_REF" == refs/tags/* ]] || NAME=iOSStore-$(git rev-parse --short HEAD)
+          mkdir -p out
+          cp "$APK" "out/$NAME.apk"
+          (cd out && shasum -a 256 "$NAME.apk" | tee "$NAME.apk.sha256")
+          cp "build/unicorn-src/unicorn-$UNICORN_VERSION.tar.gz" out/
+          echo "NAME=$NAME" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.NAME }}
+          path: out/
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: iOSStore-*
+          path: out
+          merge-multiple: true
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          TAG=$GITHUB_REF_NAME
+          UNICORN=$(cd out && ls unicorn-*.tar.gz)
+          NOTES="For arm64 Android 8.0 or later. The APK bundles Unicorn (\`libunicorn.so\`, GPLv2): its complete source is attached as \`$UNICORN\`, and the build scripts are in this tag's source.
+
+          适用于 arm64、Android 8.0 及以上。APK 内含 Unicorn（\`libunicorn.so\`，GPLv2），其完整源码见附件 \`$UNICORN\`，构建脚本见本 tag 的源码。"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" out/* --clobber
+          else
+            gh release create "$TAG" out/* --verify-tag --latest --title "iOS Store ${TAG#v}" \
+              --generate-notes --notes "$NOTES"
+          fi
+
+  # A build of main as the beta: the APK first, then the title that names its version. Its
+  # notes, in English and Chinese, list main's commits since the latest release.
+  beta:
+    if: github.ref == 'refs/heads/main' && needs.build.outputs.signed == 'true'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: iOSStore-*
+          path: out
+          merge-multiple: true
+      - name: Beta
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          TAG=beta
+          [ -n "$VERSION" ]
+          mkdir beta
+          mv out/iOSStore-*.apk beta/iOSStore-beta.apk
+          mv out/unicorn-*.tar.gz beta/
+          (cd beta && sha256sum iOSStore-beta.apk | tee iOSStore-beta.apk.sha256)
+          SHORT=${GITHUB_SHA:0:7}
+          LATEST=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
+          LOG=""
+          if [ -n "$LATEST" ]; then
+            gh api "repos/$GH_REPO/compare/$LATEST...$GITHUB_SHA" \
+              --jq '{total: .total_commits, log: [.commits[] | .commit.message | split("\n")[0]]}' > compare.json
+            TOTAL=$(jq .total compare.json)
+            LOG=$(jq -r '.log | reverse | .[:50][] | "- " + .' compare.json)
+            [ "$TOTAL" -le 50 ] || LOG="$LOG"$'\n'"- … ($((TOTAL - 50)) more)"
+            CMP="https://github.com/$GH_REPO/compare/$LATEST...$GITHUB_SHA"
+          fi
+          {
+            echo "Built from main at $SHORT: every change to main builds a new beta. It is published without being tested."
+            echo
+            echo "It is signed with the same key as the releases, so it installs over them. A release built from an older commit does not install over it (Android does not install an older version over a newer one): wait for the next release, or uninstall first."
+            if [ -n "$LOG" ]; then
+              echo; echo "Changes since ${LATEST#v} ([all]($CMP)):"; echo; echo "$LOG"
+            fi
+            echo; echo "---"; echo
+            echo "由 main 的 $SHORT 构建：main 每次更新都会构建一个测试版，发布前未经测试。"
+            echo
+            echo "它与正式版使用同一签名，可以覆盖安装在正式版上；但更早提交构建的正式版不能覆盖安装它（安卓不能用旧版本覆盖新版本）：请等待下一个正式版，或先卸载。"
+            if [ -n "$LOG" ]; then
+              echo; echo "自 ${LATEST#v} 以来的改动（[全部]($CMP)）："; echo; echo "$LOG"
+            fi
+            echo; echo "---"; echo
+            echo "The APK bundles Unicorn (\`libunicorn.so\`, GPLv2): its complete source is attached. APK 内含 Unicorn（GPLv2），完整源码见附件。"
+          } > notes.md
+          # The tag at this commit: moved if it exists, made the first time.
+          if gh api "repos/$GH_REPO/git/ref/tags/$TAG" >/dev/null 2>&1; then
+            gh api -X PATCH "repos/$GH_REPO/git/refs/tags/$TAG" -f sha="$GITHUB_SHA" -F force=true >/dev/null
+          else
+            gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" >/dev/null
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" beta/* --clobber
+            gh release edit "$TAG" --prerelease --latest=false --title "iOS Store beta $VERSION" --notes-file notes.md
+          else
+            gh release create "$TAG" beta/* --verify-tag --prerelease --latest=false \
+              --title "iOS Store beta $VERSION" --notes-file notes.md
+          fi

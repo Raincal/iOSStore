@@ -110,7 +110,10 @@ The FairPlay fixtures under `app/src/main/cpp/tests/data/fairplay/`
 - **Binary Distribution Note:** If you distribute compiled APKs or binaries that
   bundle `libunicorn.so`, you are responsible for complying with the terms of
   the **GPLv2** (including making available the corresponding complete source
-  code, build scripts, and Unicorn's `COPYING` license text).
+  code, build scripts, and Unicorn's `COPYING` license text). The APKs published
+  as this repository's GitHub releases carry the exact upstream source archive
+  they were built from (`unicorn-2.1.4.tar.gz`, which includes `COPYING`) as a
+  release asset; the build scripts are in the tagged source.
 
 ### Android / Kotlin Dependencies (`gradle/libs.versions.toml`)
 

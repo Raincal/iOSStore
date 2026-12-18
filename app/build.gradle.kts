@@ -5,6 +5,47 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+// The version comes from git, as in tiann/iDroid: the name is the latest v* tag's ("v1.2.0"
+// gives 1.2.0, then "1.2.0-3-gabc1234" on later commits and "-dirty" with uncommitted
+// changes); the code is the number of commits, which only grows, so every build installs
+// over an older one. The VERSION_NAME and VERSION_CODE environment variables override both
+// (a source archive has no git history).
+fun git(vararg args: String): String? = runCatching {
+    val run = providers.exec {
+        commandLine("git", *args)
+        workingDir = rootDir
+        isIgnoreExitValue = true
+    }
+    run.standardOutput.asText.get().trim().takeIf { run.result.get().exitValue == 0 && it.isNotEmpty() }
+}.getOrNull()
+
+val appVersionName: String = providers.environmentVariable("VERSION_NAME").orNull?.takeIf { it.isNotBlank() }
+    ?: git("describe", "--tags", "--match", "v[0-9]*", "--dirty")?.removePrefix("v")
+    ?: "1.0.0-dev"
+val appVersionCode: Int = providers.environmentVariable("VERSION_CODE").orNull?.toIntOrNull()
+    ?: git("rev-list", "--count", "HEAD")?.toIntOrNull()
+    ?: 1
+
+// Signing, as in tiann/iDroid: one project key signs every build, debug and release, so each
+// build installs over the last one. The key is build/debug.keystore (git-ignored; alias "debug",
+// passwords "android"), never ~/.android/debug.keystore. CI writes it from the repository secret
+// ANDROID_KEYSTORE (the base64 of the file). Where it is missing (a fresh clone, a pull request
+// from a fork) the build makes a new one, which does not install over the project's releases.
+val projectKeystore = rootProject.file("build/debug.keystore")
+val makeProjectKeystore by tasks.registering(Exec::class) {
+    group = "build"
+    description = "Makes the project signing key build/debug.keystore when it is missing"
+    onlyIf { !projectKeystore.isFile }
+    doFirst { projectKeystore.parentFile.mkdirs() }
+    executable = File(System.getProperty("java.home"), "bin/keytool").path
+    args(
+        "-genkeypair", "-keystore", projectKeystore.path, "-storetype", "PKCS12",
+        "-storepass", "android", "-keypass", "android", "-alias", "debug",
+        "-keyalg", "RSA", "-keysize", "2048", "-validity", "10000", "-dname", "CN=iOS Store",
+    )
+}
+tasks.matching { it.name.startsWith("validateSigning") }.configureEach { dependsOn(makeProjectKeystore) }
+
 android {
     namespace = "com.ipadownload"
     compileSdk = 35
@@ -15,8 +56,8 @@ android {
         applicationId = "com.wind.iosstore"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
         ndk {
             // The App Store engine (C++ + Unicorn) and iDroid are arm64-only.
             abiFilters += listOf("arm64-v8a")
@@ -37,14 +78,23 @@ android {
         }
     }
 
+    signingConfigs {
+        create("project") {
+            storeFile = projectKeystore
+            storePassword = "android"
+            keyAlias = "debug"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ""
+            signingConfig = signingConfigs.getByName("project")
         }
         release {
             isMinifyEnabled = false
-            // Convenience: installable without a separate keystore. Replace for distribution.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("project")
         }
     }
 
