@@ -24,6 +24,8 @@ Search, browse and download any iOS app from the App Store on Android. Downloads
 2. The App Store protocol, request signing (SAP / ADI), Apple framework extraction and FairPlay decryption are implemented in a C++20 native engine, compiled into a `.so` and called through JNI.
 3. The `:fpauth-cli` module bundles a standalone Apple silicon macOS command-line tool (Rust) that exports an `.fpauth` offline authorization from a Mac.
 
+Acknowledgements: [@everettjf](https://github.com/everettjf) ([ipatool-rs](https://github.com/everettjf/ipatool-rs))
+
 ## Screenshots
 
 <table>

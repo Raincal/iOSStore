@@ -24,6 +24,8 @@
 2. App Store 协议、请求签名（SAP / ADI）、Apple 框架提取和 FairPlay 解密用 C++20 原生引擎实现，编译为so，通过 JNI 调用。
 3. `:fpauth-cli` 模块内置了一个独立的 Apple Silicon macOS 命令行工具（Rust），用于从 Mac 导出 `.fpauth` 离线授权。
 
+致谢：[@everettjf](https://github.com/everettjf)（[ipatool-rs](https://github.com/everettjf/ipatool-rs)）
+
 ## 截图
 
 <table>
