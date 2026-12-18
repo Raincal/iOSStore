@@ -1,12 +1,48 @@
-# iOS Store (Android)
+<p align="center">
+  <img src="https://raw.githubusercontent.com/WindySha/iOSStore/main/docs/images/ic_launcher.png" alt="iOS Store" width="120" height="120">
+</p>
 
-English | [简体中文 (Chinese translation)](README.zh-CN.md)
+<h1 align="center">iOS Store</h1>
+
+<p align="center">
+  Search and download iOS apps from the App Store on Android,<br>
+  decrypt them offline and install them to iDroid with one tap.
+</p>
+
+<p align="center">
+  <a href="https://github.com/WindySha/iOSStore/releases/latest">Download APK</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#about-decryption-important">Decryption setup</a> ·
+  <a href="README.zh-CN.md">简体中文</a>
+</p>
+
+---
 
 Search, browse and download any iOS app from the App Store on Android. Downloads are automatically decrypted offline with a FairPlay authorization and handed to the [iDroid](https://github.com/tiann/iDroid) app with one tap, which installs them to the iOS home screen running on Android.
 
 1. The app is written in Kotlin + Jetpack Compose.
 2. The App Store protocol, request signing (SAP / ADI), Apple framework extraction and FairPlay decryption are implemented in a C++20 native engine, compiled into a `.so` and called through JNI.
 3. The `:fpauth-cli` module bundles a standalone Apple silicon macOS command-line tool (Rust) that exports an `.fpauth` offline authorization from a Mac.
+
+## Screenshots
+
+<table>
+  <tr>
+    <th width="33%">Discover</th>
+    <th width="33%">Downloads</th>
+    <th width="33%">Me</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="https://raw.githubusercontent.com/WindySha/iOSStore/main/docs/images/screenshot_discover.png" alt="Discover: App Store top charts" width="240"></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/WindySha/iOSStore/main/docs/images/screenshot_downloads.png" alt="Downloads: parallel downloads and offline decryption" width="240"></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/WindySha/iOSStore/main/docs/images/screenshot_me.png" alt="Me: preferences, FairPlay authorization and iDroid" width="240"></td>
+  </tr>
+  <tr>
+    <td valign="top">App Store charts for every region, iPhone / iPad and category; tap Get to download.</td>
+    <td valign="top">Parallel downloads, decrypted offline when they finish, then installed to iDroid with one tap. Local IPAs can be imported too.</td>
+    <td valign="top">Preferences, the FairPlay decryption authorization and the iDroid connection.</td>
+  </tr>
+</table>
 
 ## Features
 

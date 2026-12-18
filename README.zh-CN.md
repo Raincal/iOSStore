@@ -1,12 +1,48 @@
-# iOS Store（Android）
+<p align="center">
+  <img src="https://raw.githubusercontent.com/WindySha/iOSStore/main/docs/images/ic_launcher.png" alt="iOS Store" width="120" height="120">
+</p>
 
-[English](README.md) | 简体中文
+<h1 align="center">iOS Store</h1>
+
+<p align="center">
+  在 Android 上搜索、下载 App Store 的 iOS 应用，<br>
+  离线解密后一键安装到 iDroid。
+</p>
+
+<p align="center">
+  <a href="https://github.com/WindySha/iOSStore/releases/latest">下载 APK</a> ·
+  <a href="#截图">截图</a> ·
+  <a href="#关于解密重要">解密准备</a> ·
+  <a href="README.md">English</a>
+</p>
+
+---
 
 在 Android 上搜索、浏览、下载所有的 App Store 的 iOS 应用，下载后自动用 FairPlay 授权离线解密，并一键交给 [iDroid](https://github.com/tiann/iDroid) app安装到 Android 中 iOS 主屏幕。
 
 1. App 用 Kotlin + Jetpack Compose 编写；
 2. App Store 协议、请求签名（SAP / ADI）、Apple 框架提取和 FairPlay 解密用 C++20 原生引擎实现，编译为so，通过 JNI 调用。
 3. `:fpauth-cli` 模块内置了一个独立的 Apple Silicon macOS 命令行工具（Rust），用于从 Mac 导出 `.fpauth` 离线授权。
+
+## 截图
+
+<table>
+  <tr>
+    <th width="33%">发现</th>
+    <th width="33%">下载</th>
+    <th width="33%">我的</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="https://raw.githubusercontent.com/WindySha/iOSStore/main/docs/images/screenshot_discover.png" alt="发现：App Store 排行榜" width="240"></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/WindySha/iOSStore/main/docs/images/screenshot_downloads.png" alt="下载：并行下载与离线解密" width="240"></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/WindySha/iOSStore/main/docs/images/screenshot_me.png" alt="我的：偏好设置、FairPlay 授权与 iDroid" width="240"></td>
+  </tr>
+  <tr>
+    <td valign="top">按地区、iPhone / iPad 和分类浏览 App Store 排行榜，点「Get」即可下载。</td>
+    <td valign="top">多个任务并行下载，完成后自动离线解密，再一键安装到 iDroid；也可以导入本地 IPA。</td>
+    <td valign="top">偏好设置、FairPlay 解密授权和 iDroid 连接。</td>
+  </tr>
+</table>
 
 ## 功能
 
