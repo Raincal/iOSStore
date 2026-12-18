@@ -3,6 +3,8 @@ package com.ipadownload.ui.login
 import com.ipadownload.R
 import androidx.compose.ui.res.stringResource
 import android.app.Application
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -13,20 +15,26 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.MarkEmailRead
+import androidx.compose.material.icons.rounded.PhonelinkLock
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Sms
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Icon
@@ -45,6 +53,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -75,36 +84,51 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     var error by mutableStateOf<String?>(null); private set
     var needsCode by mutableStateOf(false); private set
     var done by mutableStateOf(false); private set
+    var notice by mutableStateOf<String?>(null); private set
 
     fun resetToCredentials() {
         if (busy) return
         needsCode = false
         error = null
+        notice = null
     }
 
     fun login(email: String, password: String, code: String) {
+        if (busy) return
+        if (needsCode && code.filter(Char::isDigit).length != 6) {
+            error = getApplication<Application>().getString(R.string.login_need_code)
+            return
+        }
+        signIn(email, password, if (needsCode) code.filter(Char::isDigit) else "")
+    }
+
+    // Apple pushes a new code to the account's trusted devices whenever the
+    // password is sent without one, so asking again is just a code-less sign-in.
+    fun requestNewCode(email: String, password: String) = signIn(email, password, "", resend = true)
+
+    private fun signIn(email: String, password: String, code: String, resend: Boolean = false) {
         if (busy) return
         if (email.isBlank() || password.isEmpty()) {
             error = getApplication<Application>().getString(R.string.login_need_credentials)
             return
         }
-        if (needsCode && code.filter(Char::isDigit).length != 6) {
-            error = getApplication<Application>().getString(R.string.login_need_code)
-            return
-        }
         busy = true
         error = null
+        notice = null
         stage = "Preparing"
         viewModelScope.launch {
             try {
-                session.login(email, password, if (needsCode) code.filter(Char::isDigit) else "") { event ->
+                session.login(email, password, code) { event ->
                     if (event is EngineEvent.Progress) stage = event.stage
                 }
                 done = true
             } catch (e: EngineException) {
                 if (e.needsVerificationCode) {
                     needsCode = true
-                    error = if (code.isBlank()) null else getApplication<Application>().getString(R.string.login_code_invalid)
+                    when {
+                        resend -> notice = getApplication<Application>().getString(R.string.login_code_resent)
+                        code.isNotEmpty() -> error = getApplication<Application>().getString(R.string.login_code_invalid)
+                    }
                 } else {
                     error = formatLoginError(e)
                 }
@@ -152,6 +176,7 @@ fun LoginScreen(vmKey: String, onSignedIn: () -> Unit, onSkip: (() -> Unit)?) {
     var password by rememberSaveable(vmKey) { mutableStateOf("") }
     var code by rememberSaveable(vmKey) { mutableStateOf("") }
     var showPassword by rememberSaveable(vmKey) { mutableStateOf(false) }
+    var showCodeHelp by rememberSaveable(vmKey) { mutableStateOf(false) }
     LaunchedEffect(vm.done) { if (vm.done) onSignedIn() }
     val submit = { vm.login(email, password, code) }
 
@@ -170,7 +195,7 @@ fun LoginScreen(vmKey: String, onSignedIn: () -> Unit, onSkip: (() -> Unit)?) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Spacer(Modifier.height(48.dp))
-            BrandLogo(72.dp, icon = if (vm.needsCode) Icons.Rounded.MarkEmailRead else Icons.Rounded.Lock)
+            BrandLogo(72.dp, icon = if (vm.needsCode) Icons.Rounded.PhonelinkLock else Icons.Rounded.Lock)
             Spacer(Modifier.height(22.dp))
             Text(
                 if (vm.needsCode) stringResource(R.string.login_title_code) else stringResource(R.string.login_title),
@@ -231,15 +256,44 @@ fun LoginScreen(vmKey: String, onSignedIn: () -> Unit, onSkip: (() -> Unit)?) {
                         keyboardActions = KeyboardActions(onDone = { submit() }),
                         height = 60,
                     )
-                    TextButton(
-                        onClick = {
-                            code = ""
-                            vm.resetToCredentials()
-                        },
-                        enabled = !vm.busy,
-                    ) {
-                        Text(stringResource(R.string.login_back_edit), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = { showCodeHelp = !showCodeHelp }) {
+                            Text(stringResource(R.string.login_code_help_toggle), color = MaterialTheme.colorScheme.primary)
+                        }
+                        TextButton(
+                            onClick = {
+                                code = ""
+                                showCodeHelp = false
+                                vm.resetToCredentials()
+                            },
+                            enabled = !vm.busy,
+                        ) {
+                            Text(stringResource(R.string.login_back_edit), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
+                    AnimatedVisibility(showCodeHelp) {
+                        CodeHelp(
+                            busy = vm.busy,
+                            onRequestNewCode = {
+                                code = ""
+                                vm.requestNewCode(email, password)
+                            },
+                        )
+                    }
+                }
+            }
+
+            vm.notice?.let {
+                Spacer(Modifier.height(14.dp))
+                Surface(shape = MaterialTheme.shapes.medium, color = StatusColors.success.copy(alpha = 0.08f)) {
+                    Text(
+                        it,
+                        color = StatusColors.success,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                    )
                 }
             }
 
@@ -289,6 +343,88 @@ fun LoginScreen(vmKey: String, onSignedIn: () -> Unit, onSkip: (() -> Unit)?) {
                     Text(stringResource(R.string.login_skip), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
+        }
+    }
+}
+
+private const val APPLE_ACCOUNT_URL = "https://account.apple.com"
+
+// The App Store sign-in protocol cannot choose where Apple delivers the code:
+// it is always pushed to the account's trusted Apple devices. These are the
+// other ways Apple offers to get a valid code, plus a way to ask again.
+@Composable
+private fun CodeHelp(busy: Boolean, onRequestNewCode: () -> Unit) {
+    val context = LocalContext.current
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 4.dp),
+    ) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+            CodeHelpItem(
+                Icons.Rounded.Devices,
+                stringResource(R.string.login_code_help_device_title),
+                stringResource(R.string.login_code_help_device_body),
+            )
+            Spacer(Modifier.height(14.dp))
+            CodeHelpItem(
+                Icons.Rounded.Sms,
+                stringResource(R.string.login_code_help_phone_title),
+                stringResource(R.string.login_code_help_phone_body),
+            ) {
+                TextButton(
+                    onClick = {
+                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(APPLE_ACCOUNT_URL))) }
+                    },
+                    contentPadding = PaddingValues(horizontal = 0.dp),
+                ) {
+                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.login_code_help_open_account))
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            CodeHelpItem(
+                Icons.Rounded.Refresh,
+                stringResource(R.string.login_code_help_none_title),
+                stringResource(R.string.login_code_help_none_body),
+            ) {
+                TextButton(
+                    onClick = onRequestNewCode,
+                    enabled = !busy,
+                    contentPadding = PaddingValues(horizontal = 0.dp),
+                ) {
+                    Text(stringResource(R.string.login_code_resend))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CodeHelpItem(
+    icon: ImageVector,
+    title: String,
+    body: String,
+    action: (@Composable () -> Unit)? = null,
+) {
+    Row {
+        Icon(
+            icon,
+            null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier
+                .padding(top = 1.dp)
+                .size(18.dp),
+        )
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            Spacer(Modifier.height(2.dp))
+            Text(body, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            action?.invoke()
         }
     }
 }

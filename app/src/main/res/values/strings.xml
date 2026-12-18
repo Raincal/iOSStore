@@ -304,7 +304,7 @@
     <string name="login_title">Sign in to Apple account</string>
     <string name="login_title_code">Enter verification code</string>
     <string name="login_subtitle">Sign in to download apps and view your purchases</string>
-    <string name="login_subtitle_code">A code was sent to your trusted device\n%1$s</string>
+    <string name="login_subtitle_code">Apple shows the code on the iPhone, iPad or Mac signed in to %1$s. It is not sent by email.</string>
     <string name="login_apple_id">Apple ID (email or phone)</string>
     <string name="login_password">Password</string>
     <string name="login_code">6-digit code</string>
@@ -320,6 +320,16 @@
     <string name="login_need_code">Enter the 6-digit code</string>
     <string name="login_code_sent">A two-factor code was sent to your trusted device. Enter the 6 digits.</string>
     <string name="login_code_invalid">The code is invalid or expired — enter it again</string>
+    <string name="login_code_help_toggle">Didn’t get a code?</string>
+    <string name="login_code_help_device_title">Get a code on an Apple device</string>
+    <string name="login_code_help_device_body">On an iPhone, iPad or Mac signed in to this Apple ID, open Settings › your name › Sign-In &amp; Security › Two-Factor Authentication › Get Verification Code.</string>
+    <string name="login_code_help_phone_title">No Apple device? Get a text or call</string>
+    <string name="login_code_help_phone_body">Apple can text or call your trusted phone number instead. Sign in at account.apple.com in a browser, tap “Didn’t get a code?” and choose a text message or phone call, then enter that code here. You don’t need to finish signing in on the website.</string>
+    <string name="login_code_help_open_account">Open account.apple.com</string>
+    <string name="login_code_help_none_title">No prompt on any device?</string>
+    <string name="login_code_help_none_body">Apple asks for a code even when the password is wrong, but only sends one when it is right. Check your password with “Edit account”, or ask for a new code.</string>
+    <string name="login_code_resend">Send a new code</string>
+    <string name="login_code_resent">Asked Apple for a new code. Check your Apple devices.</string>
     <string name="login_rejected_reason">Apple rejected the sign-in: %1$s</string>
     <string name="login_rejected">Apple rejected the sign-in. Check your Apple ID, password, or account status.</string>
     <string name="login_network">Couldn’t reach Apple’s sign-in service. Check your network or proxy and try again.</string>
