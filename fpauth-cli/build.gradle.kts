@@ -18,6 +18,13 @@ val buildMacFpauthCli by tasks.registering(Exec::class) {
     inputs.file("scripts/build-mac-cli.sh")
     outputs.dir(generatedFpauthAssetsDir)
 
+    // The Mac exporter can only be built on macOS. Elsewhere, skip it; the app still
+    // works with an iPhone key and just can't hand out the Mac tool.
+    onlyIf {
+        System.getProperty("os.name").startsWith("Mac") ||
+            generatedFpauthAssetsDir.get().file("fpauth/manifest.json").asFile.exists()
+    }
+
     commandLine(
         "sh",
         "scripts/build-mac-cli.sh",
