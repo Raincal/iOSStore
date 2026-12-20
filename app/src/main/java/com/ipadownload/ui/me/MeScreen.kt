@@ -33,6 +33,7 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.rounded.PhoneIphone
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.RemoveCircleOutline
 import androidx.compose.material.icons.rounded.Storefront
@@ -70,6 +71,7 @@ import com.ipadownload.core.DownloadEligibility
 import com.ipadownload.core.EngineException
 import com.ipadownload.core.EnvironmentStatus
 import com.ipadownload.core.FairPlayImporter
+import com.ipadownload.core.IPhoneKeyMaker
 import com.ipadownload.data.Countries
 import com.ipadownload.download.formatBytes
 import com.ipadownload.idroid.IDroid
@@ -106,6 +108,8 @@ fun MeScreen(actions: Actions) {
     var confirmLogout by remember { mutableStateOf(false) }
     var pickingCountry by remember { mutableStateOf(false) }
     var pickingConcurrency by remember { mutableStateOf(false) }
+    var makingIPhoneKey by remember { mutableStateOf(false) }
+    val canMakeIPhoneKey = remember { IPhoneKeyMaker.available(context) }
     val idroid = remember { IDroid.info(context) }
 
     LaunchedEffect(Unit) {
@@ -191,6 +195,14 @@ fun MeScreen(actions: Actions) {
                 icon = Icons.Rounded.FolderOpen,
                 onClick = { if (!busy) importer.launch(arrayOf("*/*")) },
             )
+            if (canMakeIPhoneKey) {
+                SettingRow(
+                    stringResource(R.string.iphone_key_row),
+                    subtitle = stringResource(R.string.iphone_key_row_sub),
+                    icon = Icons.Rounded.PhoneIphone,
+                    onClick = { if (!busy && account != null) makingIPhoneKey = true },
+                )
+            }
             SettingRow(
                 stringResource(R.string.me_auth_guide),
                 icon = Icons.AutoMirrored.Rounded.MenuBook,
@@ -318,6 +330,9 @@ fun MeScreen(actions: Actions) {
             dismissButton = { TextButton(onClick = { confirmLogout = false }) { Text(stringResource(R.string.action_cancel)) } },
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
         )
+    }
+    if (makingIPhoneKey) {
+        IPhoneKeyDialog(graph, onDismiss = { makingIPhoneKey = false })
     }
     if (pickingCountry) {
         CountryPickerDialog(

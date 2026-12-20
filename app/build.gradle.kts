@@ -111,7 +111,10 @@ android {
     }
     packaging {
         jniLibs {
-            keepDebugSymbols += listOf("**/libunicorn.so")
+            keepDebugSymbols += listOf("**/libunicorn.so", "**/libiosstore_mint.so")
+            // libiosstore_mint.so is a program the app runs, so it has to be
+            // unpacked to the native library folder at install time.
+            useLegacyPackaging = true
         }
     }
 }
@@ -129,7 +132,20 @@ val buildNative by tasks.registering(Exec::class) {
         !jniDir.file("libunicorn.so").asFile.exists() || !unicornHeaders.asFile.exists()
     }
 }
-tasks.named("preBuild") { dependsOn(buildNative) }
+// Build the iPhone key maker (needs Go). Without Go the app still builds; it just
+// won't offer "Make key from a jailbroken iPhone".
+val hasGo = providers.exec {
+    commandLine("sh", "-c", "command -v go")
+    isIgnoreExitValue = true
+}.result.map { it.exitValue == 0 }
+val buildMinter by tasks.registering(Exec::class) {
+    group = "build"
+    description = "Builds libiosstore_mint.so (ipadecrypt credential minting for Android)"
+    workingDir = rootProject.projectDir
+    commandLine("sh", "scripts/build-minter.sh")
+    onlyIf { !jniDir.file("libiosstore_mint.so").asFile.exists() && hasGo.get() }
+}
+tasks.named("preBuild") { dependsOn(buildNative, buildMinter) }
 
 dependencies {
     implementation(project(":fpauth-cli"))

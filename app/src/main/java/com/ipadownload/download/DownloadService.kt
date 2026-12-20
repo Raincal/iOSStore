@@ -15,6 +15,7 @@ import androidx.lifecycle.lifecycleScope
 import com.ipadownload.IpaApp
 import com.ipadownload.MainActivity
 import com.ipadownload.R
+import com.ipadownload.core.IPhoneKeyMaker
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -43,10 +44,12 @@ class DownloadService : LifecycleService() {
         lifecycleScope.launch {
             var lastNotifyAt = 0L
             var lastSignature = ""
-            combine(graph.downloads.tasks, graph.environment.state) { tasks, environment -> tasks to environment }
-                .collectLatest { (tasks, environment) ->
+            combine(graph.downloads.tasks, graph.environment.state, IPhoneKeyMaker.running) { tasks, environment, makingKey ->
+                Triple(tasks, environment, makingKey)
+            }
+                .collectLatest { (tasks, environment, makingKey) ->
                     val running = tasks.filter { it.status == TaskStatus.Running || it.decryptState == DecryptState.Running }
-                    val busy = environment.running || tasks.any { it.active || it.decryptState == DecryptState.Running }
+                    val busy = makingKey || environment.running || tasks.any { it.active || it.decryptState == DecryptState.Running }
                     if (!busy) {
                         // Grace period so a follow-up task does not restart the service.
                         delay(1500)
@@ -66,7 +69,9 @@ class DownloadService : LifecycleService() {
                     if (signature == lastSignature && elapsed < MIN_NOTIFY_INTERVAL_MS) {
                         delay(MIN_NOTIFY_INTERVAL_MS - elapsed)
                     }
-                    val notification = if (running.isEmpty() && environment.running) {
+                    val notification = if (running.isEmpty() && makingKey) {
+                        buildIPhoneKey()
+                    } else if (running.isEmpty() && environment.running) {
                         buildEnvironment(environment.transferred)
                     } else {
                         build(running, queued)
@@ -89,6 +94,22 @@ class DownloadService : LifecycleService() {
             .setContentIntent(
                 PendingIntent.getActivity(
                     this, 1, Intent(this, MainActivity::class.java),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                )
+            )
+            .build()
+
+    private fun buildIPhoneKey(): Notification =
+        NotificationCompat.Builder(this, CHANNEL)
+            .setSmallIcon(android.R.drawable.stat_sys_download)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setContentTitle(getString(R.string.iphone_key_title))
+            .setContentText(getString(R.string.iphone_key_notif))
+            .setProgress(0, 0, true)
+            .setContentIntent(
+                PendingIntent.getActivity(
+                    this, 2, Intent(this, MainActivity::class.java),
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
                 )
             )

@@ -1,0 +1,117 @@
+diff --git a/internal/credmint/mint.go b/internal/credmint/mint.go
+index 406340b..4be4e2a 100644
+--- a/internal/credmint/mint.go
++++ b/internal/credmint/mint.go
+@@ -33,6 +33,37 @@ const (
+ // account installed, so its Arcade credential can't be minted.
+ var ErrNoArcadeApp = errors.New("no installed Apple Arcade app has a supported license for this Apple ID")
+ 
++// Progress, when set, is told each step of a mint as it starts, with an
++// optional detail (such as the app used to trigger FairPlay).
++var Progress func(step, detail string)
++
++func progress(step, detail string) {
++	if Progress != nil {
++		Progress(step, detail)
++	}
++}
++
++// appDisplayName returns the name an app shows on the home screen, falling
++// back to its bundle folder name.
++func appDisplayName(d *sshDevice, bundle string) string {
++	if Progress == nil {
++		return ""
++	}
++
++	if data, err := d.readFile(bundle + "/Info.plist"); err == nil {
++		var info map[string]any
++		if _, err := plist.Unmarshal(data, &info); err == nil {
++			for _, key := range []string{"CFBundleDisplayName", "CFBundleName"} {
++				if name, ok := info[key].(string); ok && name != "" {
++					return name
++				}
++			}
++		}
++	}
++
++	return strings.TrimSuffix(path.Base(bundle), ".app")
++}
++
+ // Mint connects to the jailbroken device described by dev, runs the FairPlay
+ // credential retriever, and returns a 16-byte account credential: the regular
+ // one, or with arcade the one that decrypts Apple Arcade apps. The device must
+@@ -44,17 +75,23 @@ func Mint(ctx context.Context, dev config.Device, dsid string, arcade bool) ([]b
+ 		return nil, err
+ 	}
+ 
++	progress("connect", dev.Host)
++
+ 	d, err := dial(ctx, dev)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 
++	progress("connected", "")
++
+ 	defer d.cleanup()
+ 
+ 	if err := d.setup(); err != nil {
+ 		return nil, err
+ 	}
+ 
++	progress("upload", "")
++
+ 	for _, f := range files {
+ 		if _, err := d.writeFile(f.name, f.data, f.executable); err != nil {
+ 			return nil, fmt.Errorf("push %s: %w", f.name, err)
+@@ -70,10 +107,14 @@ func Mint(ctx context.Context, dev config.Device, dsid string, arcade bool) ([]b
+ 		return nil, err
+ 	}
+ 
++	progress("identify", "")
++
+ 	if err := verifyDevice(d, program, dev.UDID); err != nil {
+ 		return nil, err
+ 	}
+ 
++	progress("find_app", "")
++
+ 	var accountFilter []byte
+ 
+ 	if dsid != "" {
+@@ -92,6 +133,8 @@ func Mint(ctx context.Context, dev config.Device, dsid string, arcade bool) ([]b
+ 		return nil, fmt.Errorf("installed license: %w", err)
+ 	}
+ 
++	progress("found_app", appDisplayName(d, installedApp))
++
+ 	var daemonImage []byte
+ 
+ 	if arcade {
+@@ -120,6 +163,8 @@ func Mint(ctx context.Context, dev config.Device, dsid string, arcade bool) ([]b
+ 		return nil, err
+ 	}
+ 
++	progress("restart_fairplay", "")
++
+ 	newPID, err := restartFairplayd(d)
+ 	if err != nil {
+ 		return nil, err
+@@ -127,6 +172,8 @@ func Mint(ctx context.Context, dev config.Device, dsid string, arcade bool) ([]b
+ 
+ 	var credential []byte
+ 
++	progress("read_key", "")
++
+ 	if arcade {
+ 		credential, err = captureArcadeCredential(d, newPID, triggerProgram, uniqueExecutable, installedExecutable, installedSinf, daemonImage)
+ 	} else {
+@@ -137,6 +184,8 @@ func Mint(ctx context.Context, dev config.Device, dsid string, arcade bool) ([]b
+ 		return nil, err
+ 	}
+ 
++	progress("cleanup", "")
++
+ 	if len(credential) != credentialSize {
+ 		return nil, fmt.Errorf("device returned a %d-byte credential, expected %d", len(credential), credentialSize)
+ 	}
