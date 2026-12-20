@@ -239,7 +239,9 @@
     <string name="me_auth_not_imported">未导入</string>
     <string name="me_replace_auth">替换授权文件</string>
     <string name="me_import_auth">导入授权文件</string>
-    <string name="me_auth_file_sub">选择 .fpauth 文件</string>
+    <string name="me_auth_file_sub">选择 .fpauth 文件，或 iPhone 密钥（ipadecrypt 的 16 字节 .bin）</string>
+    <string name="me_auth_source_mac">Mac 授权</string>
+    <string name="me_auth_source_iphone">iPhone 密钥</string>
     <string name="me_auth_guide">授权向导</string>
     <string name="me_remove_auth">移除授权</string>
     <string name="me_group_idroid">iDroid</string>

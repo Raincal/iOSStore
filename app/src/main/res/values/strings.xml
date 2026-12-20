@@ -219,7 +219,7 @@
     <string name="status_decrypted_ready">Decrypted · ready to install</string>
     <string name="status_not_encrypted_ready">Not encrypted · ready to install</string>
     <string name="status_decrypting">Decrypting…</string>
-    <string name="status_downloaded_no_auth">Downloaded · encrypted (no authorization)</string>
+    <string name="status_downloaded_no_auth">Downloaded · encrypted (no authorization or iPhone key)</string>
     <string name="status_downloaded_auto_off">Downloaded · encrypted (auto-decrypt off)</string>
     <string name="status_decrypt_failed">Decryption failed</string>
     <string name="status_downloaded_encrypted">Downloaded · FairPlay encrypted</string>
@@ -255,7 +255,9 @@
     <string name="me_auth_not_imported">Not imported</string>
     <string name="me_replace_auth">Replace authorization file</string>
     <string name="me_import_auth">Import authorization file</string>
-    <string name="me_auth_file_sub">Choose a .fpauth file</string>
+    <string name="me_auth_file_sub">Choose a .fpauth file, or an iPhone key (16-byte .bin from ipadecrypt)</string>
+    <string name="me_auth_source_mac">Mac authorization</string>
+    <string name="me_auth_source_iphone">iPhone key</string>
     <string name="me_auth_guide">Authorization guide</string>
     <string name="me_remove_auth">Remove authorization</string>
     <string name="me_group_idroid">iDroid</string>

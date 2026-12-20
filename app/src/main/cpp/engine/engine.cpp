@@ -25,6 +25,7 @@
 #include "emu/unicorn_engine.h"
 #include "engine/failure.h"
 #include "fairplay/fairplay_api.h"
+#include "fairplay/fairplay_credential.h"
 #include "sap/sap_signer.h"
 #include "store/store_api.h"
 
@@ -174,14 +175,35 @@ Json dispatch(const std::string& method, const Json& args, int64_t id, const Emi
             std::string input = text(args, "input");
             std::string output = text(args, "output");
             std::string report = text(args, "report");
-            std::string authorization = fairplay::authorization_saved_path(config().state_dir);
-            for (const std::string& path : {output, report}) {
-                if (!path.empty() && fs::exists(path))
-                    with_context(ipa::fmt("replace {}", path), [&] { fs::remove_file(path); });
+            std::string state = config().state_dir;
+            std::string authorization = fairplay::authorization_saved_path(state);
+            auto clear_outputs = [&] {
+                for (const std::string& path : {output, report}) {
+                    if (!path.empty() && fs::exists(path))
+                        with_context(ipa::fmt("replace {}", path), [&] { fs::remove_file(path); });
+                }
+            };
+            clear_outputs();
+            std::optional<std::string> report_path =
+                report.empty() ? std::nullopt : std::optional<std::string>(report);
+            // A Mac authorization first when there is one; the iPhone keys
+            // when there is none, or when it does not match this IPA.
+            bool mac = fs::exists(authorization);
+            bool iphone = fairplay::credentials_saved_available(state);
+            fairplay::IpaDecryptResult result;
+            if (mac) {
+                try {
+                    result = fairplay::decrypt_ipa_with_authorization(input, output, authorization, report_path, false);
+                } catch (const Error& error) {
+                    if (!iphone || error.is(ErrorKind::Cancelled)) throw;
+                    clear_outputs();
+                    result = fairplay::decrypt_ipa_with_credentials(input, output, state, report_path, false);
+                }
+            } else if (iphone) {
+                result = fairplay::decrypt_ipa_with_credentials(input, output, state, report_path, false);
+            } else {
+                result = fairplay::decrypt_ipa_with_authorization(input, output, authorization, report_path, false);
             }
-            auto result = fairplay::decrypt_ipa_with_authorization(
-                input, output, authorization, report.empty() ? std::nullopt : std::optional<std::string>(report),
-                false);
             auto meta = fs::metadata(output);
             return Json::object({{"output", output},
                                  {"report", report.empty() ? Json() : Json(report)},
@@ -195,12 +217,23 @@ Json dispatch(const std::string& method, const Json& args, int64_t id, const Emi
     if (method == "authorizationStatus") {
         std::string state = config().state_dir;
         std::string path = fairplay::authorization_saved_path(state);
+        size_t iphone = 0;
         try {
-            bool available = fairplay::authorization_saved_available(state);
+            iphone = fairplay::credentials_saved_load(state).size();
+        } catch (const Error&) {
+        }
+        try {
+            bool mac = fairplay::authorization_saved_available(state);
             auto meta = fs::metadata(path);
-            return Json::object({{"available", available}, {"bytes", meta ? Json(meta->size) : Json()}});
+            return Json::object({{"available", mac || iphone > 0},
+                                 {"mac", mac},
+                                 {"iphoneKeys", uint64_t(iphone)},
+                                 {"bytes", mac && meta ? Json(meta->size) : Json()}});
         } catch (const Error& error) {
-            return Json::object({{"available", false}, {"error", error.full()}});
+            return Json::object({{"available", iphone > 0},
+                                 {"mac", false},
+                                 {"iphoneKeys", uint64_t(iphone)},
+                                 {"error", error.full()}});
         }
     }
     if (method == "importAuthorization") {
@@ -217,6 +250,12 @@ Json dispatch(const std::string& method, const Json& args, int64_t id, const Emi
         } zero_guard{bytes};
         if (bytes.empty() || bytes.size() > (16u << 20))
             bail("the selected file is not a FairPlay authorization export");
+        // A 16-byte file is an iPhone key (ipadecrypt's credentials/<id>.bin).
+        if (bytes.size() == fairplay::kCredentialBytes) {
+            fairplay::credential_import_saved(state, bytes);
+            secure_zero(bytes);
+            return Json::object({{"imported", true}, {"kind", "iphone"}, {"bytes", uint64_t(fairplay::kCredentialBytes)}});
+        }
         // The engine requires a private (0600) source: stage the bytes privately.
         std::string staging = fs::join(state, "staging");
         fs::create_dir_all(staging, 0700);
@@ -244,7 +283,8 @@ Json dispatch(const std::string& method, const Json& args, int64_t id, const Emi
     }
     if (method == "removeAuthorization") {
         bool removed = fs::remove_file(fairplay::authorization_saved_path(config().state_dir));
-        return Json::object({{"removed", removed}});
+        size_t keys = fairplay::credentials_remove_saved(config().state_dir);
+        return Json::object({{"removed", removed || keys > 0}, {"iphoneKeys", uint64_t(keys)}});
     }
     if (method == "inspectIpa") return inspect_ipa(text(args, "path"));
     bail(ipa::fmt("unknown engine method {}", method));
@@ -321,7 +361,8 @@ Json environment_status() {
     }
     Json authorization;
     try {
-        authorization = Json::object({{"ok", fairplay::authorization_saved_available(cfg.state_dir)}});
+        authorization = Json::object({{"ok", fairplay::authorization_saved_available(cfg.state_dir) ||
+                                                 fairplay::credentials_saved_available(cfg.state_dir)}});
     } catch (const Error& error) {
         authorization = Json::object({{"ok", false}, {"error", error.full()}});
     }

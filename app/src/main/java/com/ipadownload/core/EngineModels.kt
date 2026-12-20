@@ -100,7 +100,15 @@ data class DecryptOutput(
 )
 
 @Serializable
-data class AuthorizationStatus(val available: Boolean = false, val bytes: Long? = null, val error: String? = null)
+data class AuthorizationStatus(
+    val available: Boolean = false,
+    val bytes: Long? = null,
+    val error: String? = null,
+    /** A Mac authorization (.fpauth) is imported. */
+    val mac: Boolean = false,
+    /** How many iPhone keys (ipadecrypt credentials) are imported. */
+    val iphoneKeys: Int = 0,
+)
 
 @Serializable
 data class Slice(val cpuType: Long = 0, val arch: String = "", val cryptid: Int? = null)

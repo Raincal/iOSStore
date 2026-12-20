@@ -1,4 +1,5 @@
 #include "fairplay/fairplay_ipa.h"
+#include "fairplay/fairplay_credential.h"
 
 #include <fcntl.h>
 #include <limits.h>
@@ -502,6 +503,13 @@ public:
             keys.authorization_ = std::make_unique<Authorization>(Authorization::load(source.path));
             return keys;
         }
+        if (source.kind == LicenseSourceKind::Credential) {
+            keys.credentials_ = credentials_load_dir(source.path);
+            if (keys.credentials_.empty())
+                bail(ErrorKind::AuthorizationMissing, "no saved iPhone key; import ipadecrypt's credential first");
+            keys.from_credential_ = true;
+            return keys;
+        }
         // ModelRegistry::load
         auto meta = [&] {
             struct stat st {};
@@ -527,6 +535,20 @@ public:
     }
 
     bool from_authorization() const { return authorization_ != nullptr; }
+    bool from_credential() const { return from_credential_; }
+
+    // The app's work key from the first saved credential that unwraps `sinf`.
+    SecretKey16 work_key(BytesView sinf) const {
+        for (const auto& credential : credentials_) {
+            if (auto work = credential_work_key(credential.bytes, sinf)) {
+                SecretKey16 out(*work);
+                secure_zero(work->data(), work->size());
+                return out;
+            }
+        }
+        bail(ErrorKind::AuthorizationNoMatch,
+             "no saved iPhone key unwraps this license: was the IPA downloaded with the same Apple ID?");
+    }
 
     std::pair<SecretKey16, EnrollmentModelDiagnostic> logical_key(BytesView sinf) const {
         if (authorization_) {
@@ -548,6 +570,8 @@ public:
 private:
     std::unique_ptr<Authorization> authorization_;
     std::vector<LoadedModel> models_;
+    std::vector<SecretKey16> credentials_;
+    bool from_credential_ = false;
 };
 
 std::pair<std::map<std::string, License>, std::vector<LicenseReport>> resolve_licenses(
@@ -559,6 +583,32 @@ std::pair<std::map<std::string, License>, std::vector<LicenseReport>> resolve_li
     for (const auto& name : inventory.sinfs) {
         op::check();
         SecretBytes sinf = read_entry(zip, name);
+        if (keys.from_credential()) {
+            SecretKey16 work = with_context_lazy([&] { return ipa::fmt("resolve license {}", name); },
+                                                 [&] { return keys.work_key(sinf); });
+            std::string work_sha256 = sha256_hex(work);
+            LicenseReport report;
+            report.member = name;
+            report.provider = "iphone-credential";
+            report.model_build = "iphone-credential";
+            report.logical_key_sha256 = work_sha256;
+            report.oracle.device_state_imported = true;
+            report.oracle.logical_key_sha256 = work_sha256;
+            report.oracle.model_name = "iphone-credential";
+            report.oracle.provider_kind = "iphone-credential";
+            report.oracle.request_ipa_sha256 = input_sha256;
+            report.oracle.request_selector = parse_sinf_selector(sinf).identifier();
+            report.oracle.request_sinf_sha256 = sha256_hex(sinf);
+            report.oracle.state_origin = "iphone-credential";
+            reports.push_back(std::move(report));
+            License license;
+            license.key = work;
+            license.deriver = std::make_unique<PageKeyDeriver>(PageKeyDeriver::from_work_key(work.bytes));
+            license.logical_key_sha256 = work_sha256;
+            license.app_mask_sha256 = work_sha256;
+            licenses.emplace(name, std::move(license));
+            continue;
+        }
         auto [key, model] = with_context_lazy([&] { return ipa::fmt("resolve license {}", name); },
                                               [&] { return keys.logical_key(sinf); });
         std::string logical_key_sha256 = sha256_hex(key);
@@ -1111,6 +1161,14 @@ IpaDecryptResult decrypt_ipa_trusted(const std::string& input, const std::string
 }
 
 }  // namespace detail
+
+IpaDecryptResult decrypt_ipa_with_credentials(const std::string& input, const std::string& output,
+                                              const std::string& state_dir,
+                                              const std::optional<std::string>& report, bool force) {
+    return detail::decrypt_ipa_trusted(
+        input, output, detail::LicenseSource{detail::LicenseSourceKind::Credential, credentials_saved_dir(state_dir)},
+        report, force, Trust::pinned());
+}
 
 IpaDecryptResult decrypt_ipa_with_authorization(const std::string& input, const std::string& output,
                                                 const std::string& authorization,

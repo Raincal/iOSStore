@@ -99,6 +99,12 @@ Export the authorization with [ipatool-rs](https://github.com/everettjf/ipatool-
 
 You only need to import it once; after that, IPAs downloaded with the same account are decrypted automatically.
 
+### No Mac? Use a jailbroken iPhone instead
+
+If you have a jailbroken iPhone signed in with the same Apple ID, [ipadecrypt](https://github.com/londek/ipadecrypt) can make a small key file for that account. Run `ipadecrypt bootstrap` once with the iPhone connected, then copy the 16-byte file from `~/.ipadecrypt/credentials/` to your phone and import it under **Me → FairPlay decryption authorization → Import authorization file**. The Me screen should then say **iPhone key**, and downloads should decrypt by themselves the same way.
+
+Keep that file private. Anyone who has it can decrypt apps bought on your account.
+
 ## Building
 
 Requirements: JDK 17, Android SDK (compileSdk 35), Android NDK r29 (`29.0.14206865`), SDK CMake 3.22.1 and Ninja. Building the complete APK also requires the **Rust** toolchain on a **macOS** host (to compile the Apple silicon `aarch64-apple-darwin` command-line tool bundled by `:fpauth-cli`).
@@ -177,5 +183,5 @@ THIRD_PARTY_NOTICES.md            upstream projects and third-party dependency l
 ## License and acknowledgements
 
 - The source code owned by this repository is released under the [MIT License](LICENSE).
-- Parts of the code are based on [ipatool-rs](https://github.com/everettjf/ipatool-rs) (MIT), [ipatool](https://github.com/majd/ipatool) (MIT) and [UnfairPlay](https://github.com/DrWhax/unfairplay) (MIT); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for full upstream attribution and the list of third-party dependencies.
+- Parts of the code are based on [ipatool-rs](https://github.com/everettjf/ipatool-rs) (MIT), [ipatool](https://github.com/majd/ipatool) (MIT) and [UnfairPlay](https://github.com/DrWhax/unfairplay) (MIT); the iPhone key support follows [ipadecrypt](https://github.com/londek/ipadecrypt) (MIT); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for full upstream attribution and the list of third-party dependencies.
 - [Unicorn Engine](https://github.com/unicorn-engine/unicorn), dynamically linked at build time, is licensed under **GPLv2** (neither its source nor its binaries are committed to this repository). If you distribute a compiled APK that contains `libunicorn.so`, you must comply with the applicable GPLv2 obligations.

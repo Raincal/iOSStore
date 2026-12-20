@@ -179,7 +179,7 @@ fun MeScreen(actions: Actions) {
             SettingRow(
                 stringResource(R.string.me_auth_status),
                 icon = Icons.Rounded.Key,
-                subtitle = authorization.error,
+                subtitle = authorization.error ?: authSources(authorization),
                 trailing = {
                     if (authorization.available) StatusPill(stringResource(R.string.me_auth_imported), StatusColors.success)
                     else StatusPill(stringResource(R.string.me_auth_not_imported), StatusColors.warning)
@@ -399,4 +399,14 @@ private fun ProfileCard(account: Account?, onLogin: () -> Unit) {
             }
         }
     }
+}
+
+/** Which keys are imported: the Mac authorization, iPhone keys, or both. */
+@Composable
+private fun authSources(authorization: com.ipadownload.core.AuthorizationStatus): String? {
+    val parts = buildList {
+        if (authorization.mac) add(stringResource(R.string.me_auth_source_mac))
+        if (authorization.iphoneKeys > 0) add(stringResource(R.string.me_auth_source_iphone))
+    }
+    return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
 }

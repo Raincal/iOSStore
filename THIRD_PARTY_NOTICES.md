@@ -60,6 +60,16 @@ SOFTWARE.
   `fpauth-cli/rust/src/fairplay_current/` was ported from `ipatool-rs` /
   `UnfairPlay` (`b3a7a432`).
 
+### ipadecrypt (`londek/ipadecrypt`, commit `0623c6c`)
+
+- **Repository:** https://github.com/londek/ipadecrypt
+- **License:** MIT (`Copyright (c) 2026 londek`; same MIT terms as reproduced
+  above)
+- **Usage:** The iPhone key unwrap in
+  `app/src/main/cpp/fairplay/fairplay_credential.{h,cpp}` (turning an
+  ipadecrypt credential plus an app's SINF into the license work key) follows
+  ipadecrypt's offline decryption path.
+
 ### Additional Ported Formats & Algorithms in `app/src/main/cpp/`
 
 The following C++ modules port or model behavior from open-source Rust crates

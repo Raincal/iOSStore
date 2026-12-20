@@ -136,6 +136,8 @@ PageKeyDeriver PageKeyDeriver::from_logical_key(const Key16& logical) {
     return PageKeyDeriver(effective);
 }
 
+PageKeyDeriver PageKeyDeriver::from_work_key(const Key16& work) { return PageKeyDeriver(work); }
+
 Key16 PageKeyDeriver::page_key(const uint8_t wrapped[16], uint64_t crypt_offset) const {
     uint8_t padding[8];
     store_be64(padding, crypt_offset);

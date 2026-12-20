@@ -14,7 +14,9 @@
 
 namespace ipa::fairplay::detail {
 
-enum class LicenseSourceKind { Model, Authorization };
+// Credential: `path` is the directory of saved iPhone credentials
+// (credentials_saved_dir).
+enum class LicenseSourceKind { Model, Authorization, Credential };
 
 struct LicenseSource {
     LicenseSourceKind kind;

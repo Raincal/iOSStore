@@ -99,6 +99,12 @@ adb -s <设备序列号> pull /sdcard/Android/data/com.wind.iosstore/files/fpaut
 
 导入一次即可，之后同一账号下载的 IPA 都会自动解密。
 
+### 没有 Mac？用越狱 iPhone 代替
+
+如果你有一台越狱、并登录了同一 Apple ID 的 iPhone，可以用 [ipadecrypt](https://github.com/londek/ipadecrypt) 为该账号生成一个小的密钥文件。连接 iPhone 后运行一次 `ipadecrypt bootstrap`，再把 `~/.ipadecrypt/credentials/` 里那个 16 字节的文件传到手机，在 **我的 → FairPlay 解密授权 → 导入授权文件** 导入。之后「我的」页面会显示 **iPhone 密钥**，下载的 IPA 也会同样自动解密。
+
+请妥善保管这个文件，拿到它的人可以解密你账号购买的 App。
+
 ## 构建
 
 依赖：JDK 17、Android SDK（compileSdk 35）、Android NDK r29（`29.0.14206865`）、SDK CMake 3.22.1、Ninja；构建完整 APK 还需在 **macOS** 主机上安装 **Rust** 工具链（用于编译 `:fpauth-cli` 内置的 Apple Silicon `aarch64-apple-darwin` 命令行工具）。
@@ -177,5 +183,5 @@ THIRD_PARTY_NOTICES.md            上游项目与第三方依赖许可声明
 ## 许可证与致谢
 
 - 本仓库自有源代码采用 [MIT License](LICENSE) 开源。
-- 部分代码参考 [ipatool-rs](https://github.com/everettjf/ipatool-rs)（MIT）、[ipatool](https://github.com/majd/ipatool)（MIT）与 [UnfairPlay](https://github.com/DrWhax/unfairplay)（MIT），完整上游署名及第三方依赖清单见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+- 部分代码参考 [ipatool-rs](https://github.com/everettjf/ipatool-rs)（MIT）、[ipatool](https://github.com/majd/ipatool)（MIT）与 [UnfairPlay](https://github.com/DrWhax/unfairplay)（MIT），iPhone 密钥支持参考 [ipadecrypt](https://github.com/londek/ipadecrypt)（MIT），完整上游署名及第三方依赖清单见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 - 构建时动态链接的 [Unicorn Engine](https://github.com/unicorn-engine/unicorn) 为 **GPLv2** 协议（源码与二进制均不随本仓库提交）；如果你对外分发包含 `libunicorn.so` 的已编译 APK，请遵循 GPLv2 的相关开源义务。
