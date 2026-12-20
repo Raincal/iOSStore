@@ -88,6 +88,16 @@ jobs:
           scripts/build-native.sh
           test -f "build/unicorn-src/unicorn-$UNICORN_VERSION/include/unicorn/unicorn.h"
 
+      # The iPhone key maker: ipadecrypt's credential minting built for Android.
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - name: iPhone key maker
+        run: |
+          scripts/build-minter.sh
+          test -x app/src/main/jniLibs/arm64-v8a/libiosstore_mint.so
+
       # The dependencies and target directory of :fpauth-cli's Rust build (Gradle runs it).
       - uses: actions/cache@v6
         with:

@@ -68,7 +68,27 @@ SOFTWARE.
 - **Usage:** The iPhone key unwrap in
   `app/src/main/cpp/fairplay/fairplay_credential.{h,cpp}` (turning an
   ipadecrypt credential plus an app's SINF into the license work key) follows
-  ipadecrypt's offline decryption path.
+  ipadecrypt's offline decryption path. The iPhone key maker
+  (`libiosstore_mint.so`) is ipadecrypt's `internal/credmint` package plus
+  `minter/main.go`, built by `scripts/build-minter.sh` from ipadecrypt fetched
+  at build time (pinned commit, with `minter/credmint-progress.patch` applied).
+  It is not committed to this repository.
+
+### fairplay-decrypt (`EthanArbuckle/fairplay-decrypt`, commit `d81d98b1`)
+
+- **Repository:** https://github.com/EthanArbuckle/fairplay-decrypt
+- **License:** **GNU General Public License v3.0 (GPL-3.0)**
+- **Usage:** ipadecrypt's credential minting is a port of fairplay-decrypt's
+  `credential-retrieval`, and the iPhone helper programs and data tables it
+  copies to the iPhone (`credential.ios`, `driver.ios`, `trigger.ios`,
+  `arcade-capture.ios`, `static-key-table.bin`, `core4-word-table.bin`) are
+  built from fairplay-decrypt at that commit. They are embedded in
+  `libiosstore_mint.so`; none of them are committed to this repository.
+- **Binary Distribution Note:** If you distribute compiled APKs that bundle
+  `libiosstore_mint.so`, you are responsible for complying with the terms of
+  the **GPL-3.0** for those programs, including making their corresponding
+  source available (fairplay-decrypt at the commit above, and ipadecrypt's
+  `internal/credmint/toolchain` build files).
 
 ### Additional Ported Formats & Algorithms in `app/src/main/cpp/`
 
