@@ -15,8 +15,9 @@
 # (pull requests from forks) a key made for the run signs it, and neither a tag nor the beta is
 # published that way.
 #
-# The APK bundles Unicorn (libunicorn.so, GPLv2), so every release also carries the exact
-# Unicorn source it was built from (scripts/build-unicorn-android.sh checks its SHA-256).
+# The APK bundles Unicorn (libunicorn.so, GPLv2) and the iPhone key maker (libiosstore_mint.so,
+# which embeds GPL-3.0 device binaries from EthanArbuckle/fairplay-decrypt via londek/ipadecrypt),
+# so every release also carries the exact source archives they were built from.
 name: APK
 
 on:
@@ -39,6 +40,8 @@ permissions:
 env:
   NDK_VERSION: 29.0.14206865
   CMAKE_VERSION: 3.22.1
+  IPADECRYPT_COMMIT: 0623c6c71f6af2da7e826e136094253bbd616ed7
+  FAIRPLAY_DECRYPT_COMMIT: d81d98b13656c9dbb340f04dd0838137278f44a5
 
 jobs:
   build:
@@ -88,15 +91,27 @@ jobs:
           scripts/build-native.sh
           test -f "build/unicorn-src/unicorn-$UNICORN_VERSION/include/unicorn/unicorn.h"
 
-      # The iPhone key maker: ipadecrypt's credential minting built for Android.
+      # The iPhone key maker: ipadecrypt's credential minting built for Android, plus the
+      # corresponding GPL-3.0 source archives attached to every release.
       - uses: actions/setup-go@v7
         with:
           go-version: '1.26.x'
           cache: false
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/go/pkg/mod
+            build/minter-src
+          key: minter-${{ env.IPADECRYPT_COMMIT }}-${{ env.FAIRPLAY_DECRYPT_COMMIT }}
       - name: iPhone key maker
         run: |
           scripts/build-minter.sh
           test -x app/src/main/jniLibs/arm64-v8a/libiosstore_mint.so
+          mkdir -p build/minter-src
+          FP_TAR="build/minter-src/fairplay-decrypt-${FAIRPLAY_DECRYPT_COMMIT:0:8}.tar.gz"
+          IP_TAR="build/minter-src/ipadecrypt-${IPADECRYPT_COMMIT:0:7}.tar.gz"
+          [ -s "$FP_TAR" ] || { curl -fL --retry 3 "https://github.com/EthanArbuckle/fairplay-decrypt/archive/$FAIRPLAY_DECRYPT_COMMIT.tar.gz" -o "$FP_TAR.tmp" && mv "$FP_TAR.tmp" "$FP_TAR"; }
+          [ -s "$IP_TAR" ] || { curl -fL --retry 3 "https://github.com/londek/ipadecrypt/archive/$IPADECRYPT_COMMIT.tar.gz" -o "$IP_TAR.tmp" && mv "$IP_TAR.tmp" "$IP_TAR"; }
 
       # The dependencies and target directory of :fpauth-cli's Rust build (Gradle runs it).
       - uses: actions/cache@v6
@@ -143,6 +158,8 @@ jobs:
           cp "$APK" "out/$NAME.apk"
           (cd out && shasum -a 256 "$NAME.apk" | tee "$NAME.apk.sha256")
           cp "build/unicorn-src/unicorn-$UNICORN_VERSION.tar.gz" out/
+          cp build/minter-src/fairplay-decrypt-*.tar.gz out/
+          cp build/minter-src/ipadecrypt-*.tar.gz out/
           echo "NAME=$NAME" >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@v7
@@ -171,9 +188,11 @@ jobs:
           set -euo pipefail
           TAG=$GITHUB_REF_NAME
           UNICORN=$(cd out && ls unicorn-*.tar.gz)
-          NOTES="For arm64 Android 8.0 or later. The APK bundles Unicorn (\`libunicorn.so\`, GPLv2): its complete source is attached as \`$UNICORN\`, and the build scripts are in this tag's source.
+          FP_SRC=$(cd out && ls fairplay-decrypt-*.tar.gz)
+          IP_SRC=$(cd out && ls ipadecrypt-*.tar.gz)
+          NOTES="For arm64 Android 8.0 or later. The APK bundles Unicorn (\`libunicorn.so\`, GPLv2) and the iPhone key maker (\`libiosstore_mint.so\`, embedding GPL-3.0 device binaries from \`fairplay-decrypt\` via \`ipadecrypt\`): their corresponding sources are attached as \`$UNICORN\`, \`$FP_SRC\`, and \`$IP_SRC\`, and the build scripts are in this tag's source.
 
-          适用于 arm64、Android 8.0 及以上。APK 内含 Unicorn（\`libunicorn.so\`，GPLv2），其完整源码见附件 \`$UNICORN\`，构建脚本见本 tag 的源码。"
+          适用于 arm64、Android 8.0 及以上。APK 内含 Unicorn（\`libunicorn.so\`，GPLv2）与 iPhone 密钥生成工具（\`libiosstore_mint.so\`，内嵌源自 \`fairplay-decrypt\` 的 GPL-3.0 设备端程序，经 \`ipadecrypt\` 打包），对应完整源码见附件 \`$UNICORN\`、\`$FP_SRC\` 与 \`$IP_SRC\`，构建脚本见本 tag 的源码。"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" out/* --clobber
           else
@@ -214,6 +233,8 @@ jobs:
           mkdir beta
           mv out/iOSStore-*.apk "beta/$APK_NAME"
           mv out/unicorn-*.tar.gz beta/
+          mv out/fairplay-decrypt-*.tar.gz beta/
+          mv out/ipadecrypt-*.tar.gz beta/
           (cd beta && sha256sum "$APK_NAME" | tee "$APK_NAME.sha256")
           LATEST=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
           LOG=""
@@ -240,7 +261,7 @@ jobs:
               echo; echo "自 ${LATEST#v} 以来的改动（[全部]($CMP)）："; echo; echo "$LOG"
             fi
             echo; echo "---"; echo
-            echo "The APK bundles Unicorn (\`libunicorn.so\`, GPLv2): its complete source is attached. APK 内含 Unicorn（GPLv2），完整源码见附件。"
+            echo "The APK bundles Unicorn (\`libunicorn.so\`, GPLv2) and the iPhone key maker (\`libiosstore_mint.so\`, embedding GPL-3.0 binaries from \`fairplay-decrypt\`): their corresponding source archives are attached. APK 内含 Unicorn（GPLv2）与 iPhone 密钥生成工具（内嵌 \`fairplay-decrypt\` 的 GPL-3.0 程序），对应完整源码见附件。"
           } > notes.md
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" beta/* --clobber

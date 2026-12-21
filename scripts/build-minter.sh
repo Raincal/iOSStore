@@ -13,6 +13,21 @@ IPADECRYPT_REPO="https://github.com/londek/ipadecrypt"
 IPADECRYPT_COMMIT="0623c6c71f6af2da7e826e136094253bbd616ed7"
 SRC="$ROOT/build/ipadecrypt-$IPADECRYPT_COMMIT"
 OUT="$ROOT/app/src/main/jniLibs/arm64-v8a"
+TARGET="$OUT/libiosstore_mint.so"
+
+if [ -s "$TARGET" ] && [ "${FORCE:-0}" != 1 ]; then
+  STALE=0
+  for dep in "$ROOT/scripts/build-minter.sh" "$ROOT/minter/main.go" "$ROOT/minter/device.go" "$ROOT/minter/credmint-progress.patch"; do
+    if [ "$dep" -nt "$TARGET" ]; then
+      STALE=1
+      break
+    fi
+  done
+  if [ "$STALE" = 0 ]; then
+    echo "iPhone key maker already up to date: $TARGET"
+    exit 0
+  fi
+fi
 
 command -v go >/dev/null 2>&1 || { echo "Go not found; install it from https://go.dev/dl/" >&2; exit 1; }
 
@@ -23,8 +38,15 @@ fi
 git -C "$SRC" checkout --quiet "$IPADECRYPT_COMMIT"
 
 NDK="${ANDROID_NDK_HOME:-${ANDROID_NDK_ROOT:-}}"
-if [ -z "$NDK" ] && [ -n "${ANDROID_HOME:-}" ] && [ -d "$ANDROID_HOME/ndk" ]; then
-  NDK="$ANDROID_HOME/ndk/$(ls "$ANDROID_HOME/ndk" | sort -V | tail -n 1)"
+if [ -z "$NDK" ]; then
+  SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+  if [ -z "$SDK" ] && [ -f "$ROOT/local.properties" ]; then
+    SDK=$(sed -n 's/^sdk\.dir=//p' "$ROOT/local.properties" | head -n 1 | sed 's/\\:/:/g; s/\\\\/\\/g')
+  fi
+  [ -n "$SDK" ] || SDK="$HOME/Library/Android/sdk"
+  if [ -d "$SDK/ndk" ]; then
+    NDK=$(ls -d "$SDK"/ndk/*/ 2>/dev/null | sed 's:/$::' | sort -V | tail -n 1)
+  fi
 fi
 CC=$(ls "$NDK"/toolchains/llvm/prebuilt/*/bin/aarch64-linux-android26-clang 2>/dev/null | head -n 1)
 [ -n "$CC" ] || { echo "Android NDK not found; set ANDROID_NDK_HOME" >&2; exit 1; }
