@@ -60,6 +60,39 @@ SOFTWARE.
   `fpauth-cli/rust/src/fairplay_current/` was ported from `ipatool-rs` /
   `UnfairPlay` (`b3a7a432`).
 
+### ipadecrypt (`londek/ipadecrypt`, commit `0623c6c`)
+
+- **Repository:** https://github.com/londek/ipadecrypt
+- **License:** MIT (`Copyright (c) 2026 londek`; same MIT terms as reproduced
+  above)
+- **Usage:** The iPhone key unwrap in
+  `app/src/main/cpp/fairplay/fairplay_credential.{h,cpp}` (turning an
+  ipadecrypt credential plus an app's SINF into the license work key) follows
+  ipadecrypt's offline decryption path. The iPhone key maker
+  (`libiosstore_mint.so`) is ipadecrypt's `internal/credmint` package plus
+  `minter/main.go`, built by `scripts/build-minter.sh` from ipadecrypt fetched
+  at build time (pinned commit, with `minter/credmint-progress.patch` applied).
+  It is not committed to this repository.
+
+### fairplay-decrypt (`EthanArbuckle/fairplay-decrypt`, commit `d81d98b1`)
+
+- **Repository:** https://github.com/EthanArbuckle/fairplay-decrypt
+- **License:** **GNU General Public License v3.0 (GPL-3.0)**
+- **Usage:** ipadecrypt's credential minting is a port of fairplay-decrypt's
+  `credential-retrieval`, and the iPhone helper programs and data tables it
+  copies to the iPhone (`credential.ios`, `driver.ios`, `trigger.ios`,
+  `arcade-capture.ios`, `static-key-table.bin`, `core4-word-table.bin`) are
+  built from fairplay-decrypt at that commit. They are embedded in
+  `libiosstore_mint.so`; none of them are committed to this repository.
+- **Binary Distribution Note:** If you distribute compiled APKs that bundle
+  `libiosstore_mint.so`, you are responsible for complying with the terms of
+  the **GPL-3.0** for those programs, including making their corresponding
+  source available (fairplay-decrypt at the commit above, and ipadecrypt's
+  `internal/credmint/toolchain` build files). The APKs published as this
+  repository's GitHub releases attach both `fairplay-decrypt-d81d98b1.tar.gz`
+  and `ipadecrypt-0623c6c.tar.gz` as release assets; the minter wrapper and
+  build scripts are in the tagged source.
+
 ### Additional Ported Formats & Algorithms in `app/src/main/cpp/`
 
 The following C++ modules port or model behavior from open-source Rust crates
@@ -129,6 +162,13 @@ The FairPlay fixtures under `app/src/main/cpp/tests/data/fairplay/`
 - `aes`, `anyhow`, `libc`, `md-5`, `plist`, `sha2`, `subtle`, `tempfile`,
   `zeroize`, `serde`, `serde_json` — MIT and/or Apache-2.0 (see
   `fpauth-cli/rust/Cargo.lock` for exact versions).
+
+### Go Dependencies (`libiosstore_mint.so`, built via `scripts/build-minter.sh`)
+
+- `golang.org/x/crypto` (`ssh`) and `golang.org/x/sys` — BSD-3-Clause
+- `github.com/pkg/sftp` — BSD-2-Clause
+- `github.com/kr/fs` — BSD-3-Clause
+- `howett.net/plist` — MIT
 
 ---
 

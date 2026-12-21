@@ -19,6 +19,12 @@ struct IpaDecryptResult {
 // Decrypts every encrypted Mach-O image of `input` into a new IPA at `output`
 // (and optionally writes the JSON report). Never modifies the input. Failures
 // carry ErrorKind::Authorization* kinds where ipatool-rs used AuthorizationProblem.
+// Same, keyed by the iPhone credentials saved under `state_dir`
+// (fairplay_credential.h) in place of a Mac authorization.
+IpaDecryptResult decrypt_ipa_with_credentials(const std::string& input, const std::string& output,
+                                              const std::string& state_dir,
+                                              const std::optional<std::string>& report, bool force);
+
 IpaDecryptResult decrypt_ipa_with_authorization(const std::string& input, const std::string& output,
                                                 const std::string& authorization,
                                                 const std::optional<std::string>& report,

@@ -111,7 +111,10 @@ android {
     }
     packaging {
         jniLibs {
-            keepDebugSymbols += listOf("**/libunicorn.so")
+            keepDebugSymbols += listOf("**/libunicorn.so", "**/libiosstore_mint.so")
+            // libiosstore_mint.so is a program the app runs, so it has to be
+            // unpacked to the native library folder at install time.
+            useLegacyPackaging = true
         }
     }
 }
@@ -129,7 +132,37 @@ val buildNative by tasks.registering(Exec::class) {
         !jniDir.file("libunicorn.so").asFile.exists() || !unicornHeaders.asFile.exists()
     }
 }
-tasks.named("preBuild") { dependsOn(buildNative) }
+// Build the iPhone key maker (needs Go 1.26.5+, or Go with GOTOOLCHAIN != local so it can fetch
+// 1.26.5 automatically). Without a usable Go toolchain the app still builds; it just won't offer
+// "Make key from a jailbroken iPhone".
+val canBuildMinter = providers.exec {
+    commandLine(
+        "sh", "-c",
+        """
+        command -v go >/dev/null 2>&1 || exit 1
+        [ "${'$'}{GOTOOLCHAIN:-auto}" = "local" ] || exit 0
+        ver=${'$'}(go env GOVERSION 2>/dev/null | sed 's/^go//')
+        [ -n "${'$'}ver" ] || exit 1
+        [ "${'$'}(printf '%s\n1.26.5\n' "${'$'}ver" | sort -V | head -n 1)" = "1.26.5" ]
+        """.trimIndent()
+    )
+    isIgnoreExitValue = true
+}.result.map { it.exitValue == 0 }
+val buildMinter by tasks.registering(Exec::class) {
+    group = "build"
+    description = "Builds libiosstore_mint.so (ipadecrypt credential minting for Android)"
+    workingDir = rootProject.projectDir
+    inputs.files(
+        rootProject.file("scripts/build-minter.sh"),
+        rootProject.file("minter/main.go"),
+        rootProject.file("minter/device.go"),
+        rootProject.file("minter/credmint-progress.patch"),
+    )
+    outputs.file(jniDir.file("libiosstore_mint.so"))
+    commandLine("sh", "scripts/build-minter.sh")
+    onlyIf { canBuildMinter.get() }
+}
+tasks.named("preBuild") { dependsOn(buildNative, buildMinter) }
 
 dependencies {
     implementation(project(":fpauth-cli"))

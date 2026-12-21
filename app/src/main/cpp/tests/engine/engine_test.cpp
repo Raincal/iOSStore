@@ -234,3 +234,48 @@ TEST(inspect_ipa_handles_fat_macho_slice_inside_prefix_and_overflow_offset) {
     CHECK(bad_info["encrypted"].is_null());
     CHECK(bad_info["encryptedImages"].as_array()->empty());
 }
+
+TEST(dispatcher_manages_iphone_keys_and_preserves_non_auth_decrypt_errors) {
+    std::string dir = test::temp_dir();
+    std::string state = fs::join(dir, "state");
+    Json config = Json::object({{"stateDir", state},
+                                {"cacheDir", fs::join(dir, "cache")},
+                                {"hardwareMac", "02:11:22:33:44:55"},
+                                {"passphrase", "0123456789abcdef-test"}});
+    CHECK(Json::parse(engine::init(config.dump()))["ok"].as_bool() == std::optional<bool>(true));
+
+    // Import 16-byte iPhone key.
+    std::string key_file = fs::join(dir, "iphone.bin");
+    Bytes key(16, 0x5a);
+    fs::write_file(key_file, key, 0600);
+    Json import_args = Json::object({{"path", Json(key_file)}, {"replace", Json(true)}});
+    Json imported = Json::parse(engine::call("importAuthorization", import_args.dump(), 20, nullptr));
+    CHECK(imported["ok"].as_bool() == std::optional<bool>(true));
+    CHECK_EQ(*imported["value"]["kind"].as_string(), std::string("iphone"));
+
+    Json status = Json::parse(engine::call("authorizationStatus", "", 21, nullptr));
+    CHECK(status["value"]["available"].as_bool() == std::optional<bool>(true));
+    CHECK(status["value"]["mac"].as_bool() == std::optional<bool>(false));
+    CHECK_EQ(status["value"]["iphoneKeys"].as_u64().value_or(0), uint64_t(1));
+    CHECK(status["value"]["bytes"].is_null());
+
+    // Even if a corrupt Mac authorization file exists, environmentStatus still reports authorization ok.
+    std::string mac_saved = fairplay::authorization_saved_path(state);
+    fs::create_dir_all(fs::parent(mac_saved), 0700);
+    fs::write_file(mac_saved, view(std::string_view("corrupt-mac-auth")), 0600);
+    Json env = Json::parse(engine::call("environmentStatus", "", 22, nullptr));
+    CHECK(env["value"]["authorization"]["ok"].as_bool() == std::optional<bool>(true));
+
+    // Non-auth decrypt failure (missing input IPA) must not be masked by fallback to iPhone key.
+    Json dec_args = Json::object({{"input", fs::join(dir, "does-not-exist.ipa")},
+                                  {"output", fs::join(dir, "out.ipa")}});
+    Json dec_reply = Json::parse(engine::call("decrypt", dec_args.dump(), 23, nullptr));
+    CHECK(dec_reply["ok"].as_bool() == std::optional<bool>(false));
+    CHECK(*dec_reply["error"]["kind"].as_string() != "ModelRequired");
+
+    Json removed = Json::parse(engine::call("removeAuthorization", "", 24, nullptr));
+    CHECK(removed["value"]["removed"].as_bool() == std::optional<bool>(true));
+    CHECK_EQ(removed["value"]["iphoneKeys"].as_u64().value_or(0), uint64_t(1));
+    Json after = Json::parse(engine::call("authorizationStatus", "", 25, nullptr));
+    CHECK(after["value"]["available"].as_bool() == std::optional<bool>(false));
+}

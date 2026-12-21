@@ -33,6 +33,7 @@ import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.rounded.PhoneIphone
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.RemoveCircleOutline
 import androidx.compose.material.icons.rounded.Storefront
@@ -51,6 +52,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,6 +72,7 @@ import com.ipadownload.core.DownloadEligibility
 import com.ipadownload.core.EngineException
 import com.ipadownload.core.EnvironmentStatus
 import com.ipadownload.core.FairPlayImporter
+import com.ipadownload.core.IPhoneKeyMaker
 import com.ipadownload.data.Countries
 import com.ipadownload.download.formatBytes
 import com.ipadownload.idroid.IDroid
@@ -97,6 +100,7 @@ fun MeScreen(actions: Actions) {
     val scope = rememberCoroutineScope()
     val account by graph.session.account.collectAsState()
     val authorization by graph.session.authorization.collectAsState()
+    val keyMakerState by graph.iphoneKeyMaker.state.collectAsState()
     val autoDecrypt by graph.settings.autoDecrypt.collectAsState()
     val autoLicense by graph.settings.autoLicense.collectAsState()
     val maxConcurrentDownloads by graph.settings.maxConcurrentDownloads.collectAsState()
@@ -104,8 +108,11 @@ fun MeScreen(actions: Actions) {
     var environment by remember { mutableStateOf<EnvironmentStatus?>(null) }
     var busy by remember { mutableStateOf(false) }
     var confirmLogout by remember { mutableStateOf(false) }
+    var confirmRemoveAuth by rememberSaveable { mutableStateOf(false) }
     var pickingCountry by remember { mutableStateOf(false) }
     var pickingConcurrency by remember { mutableStateOf(false) }
+    var makingIPhoneKey by rememberSaveable { mutableStateOf(false) }
+    val canMakeIPhoneKey = remember { IPhoneKeyMaker.available(context) }
     val idroid = remember { IDroid.info(context) }
 
     LaunchedEffect(Unit) {
@@ -179,7 +186,7 @@ fun MeScreen(actions: Actions) {
             SettingRow(
                 stringResource(R.string.me_auth_status),
                 icon = Icons.Rounded.Key,
-                subtitle = authorization.error,
+                subtitle = authorization.error ?: authSources(authorization),
                 trailing = {
                     if (authorization.available) StatusPill(stringResource(R.string.me_auth_imported), StatusColors.success)
                     else StatusPill(stringResource(R.string.me_auth_not_imported), StatusColors.warning)
@@ -191,6 +198,25 @@ fun MeScreen(actions: Actions) {
                 icon = Icons.Rounded.FolderOpen,
                 onClick = { if (!busy) importer.launch(arrayOf("*/*")) },
             )
+            if (canMakeIPhoneKey) {
+                SettingRow(
+                    stringResource(R.string.iphone_key_row),
+                    subtitle = stringResource(
+                        if (keyMakerState.running) R.string.iphone_key_row_running else R.string.iphone_key_row_sub,
+                    ),
+                    icon = Icons.Rounded.PhoneIphone,
+                    onClick = {
+                        when {
+                            keyMakerState.running -> makingIPhoneKey = true
+                            account == null -> {
+                                context.toast(context.getString(R.string.toast_need_login))
+                                actions.requestLogin()
+                            }
+                            !busy -> makingIPhoneKey = true
+                        }
+                    },
+                )
+            }
             SettingRow(
                 stringResource(R.string.me_auth_guide),
                 icon = Icons.AutoMirrored.Rounded.MenuBook,
@@ -202,12 +228,7 @@ fun MeScreen(actions: Actions) {
                     icon = Icons.Rounded.RemoveCircleOutline,
                     danger = true,
                     chevron = false,
-                    onClick = {
-                        scope.launch {
-                            runCatching { graph.engine.removeAuthorization() }
-                            graph.session.refreshAuthorization()
-                        }
-                    },
+                    onClick = { confirmRemoveAuth = true },
                 )
             }
         }
@@ -319,6 +340,27 @@ fun MeScreen(actions: Actions) {
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
         )
     }
+    if (confirmRemoveAuth) {
+        AlertDialog(
+            onDismissRequest = { confirmRemoveAuth = false },
+            title = { Text(stringResource(R.string.me_remove_auth_title)) },
+            text = { Text(stringResource(R.string.me_remove_auth_text)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmRemoveAuth = false
+                    scope.launch {
+                        runCatching { graph.engine.removeAuthorization() }
+                        graph.session.refreshAuthorization()
+                    }
+                }) { Text(stringResource(R.string.me_remove_auth), color = StatusColors.danger) }
+            },
+            dismissButton = { TextButton(onClick = { confirmRemoveAuth = false }) { Text(stringResource(R.string.action_cancel)) } },
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        )
+    }
+    if (makingIPhoneKey) {
+        IPhoneKeyDialog(graph, onDismiss = { makingIPhoneKey = false })
+    }
     if (pickingCountry) {
         CountryPickerDialog(
             current = country,
@@ -399,4 +441,17 @@ private fun ProfileCard(account: Account?, onLogin: () -> Unit) {
             }
         }
     }
+}
+
+/** Which keys are imported: the Mac authorization, iPhone keys, or both. */
+@Composable
+private fun authSources(authorization: com.ipadownload.core.AuthorizationStatus): String? {
+    val parts = buildList {
+        if (authorization.mac) add(stringResource(R.string.me_auth_source_mac))
+        when {
+            authorization.iphoneKeys == 1 -> add(stringResource(R.string.me_auth_source_iphone))
+            authorization.iphoneKeys > 1 -> add(stringResource(R.string.me_auth_source_iphone_count, authorization.iphoneKeys))
+        }
+    }
+    return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
 }

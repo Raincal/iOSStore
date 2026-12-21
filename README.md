@@ -99,9 +99,21 @@ Export the authorization with [ipatool-rs](https://github.com/everettjf/ipatool-
 
 You only need to import it once; after that, IPAs downloaded with the same account are decrypted automatically.
 
+### No Mac? Use a jailbroken iPhone instead
+
+If you have a jailbroken iPhone signed in with the same Apple ID, the app can make a key for that account from it, once. The iPhone needs OpenSSH (from Sileo) and at least one App Store app from that Apple ID installed.
+
+1. Sign in to the same Apple ID in this app.
+2. With the iPhone unlocked and on the same Wi-Fi, open **Me → FairPlay decryption authorization → Make key from a jailbroken iPhone**.
+3. Enter the iPhone's IP address, SSH user (usually `mobile`) and SSH password, and tap **Make key**. It takes a minute or two and shows each step as it goes. Your phone can lock meanwhile.
+
+The Me screen should then say **iPhone key**, and downloads should decrypt by themselves the same way. This uses [ipadecrypt](https://github.com/londek/ipadecrypt)'s key maker. If you already ran `ipadecrypt bootstrap` on a computer, you can import its 16-byte key file from `~/.ipadecrypt/credentials/` under **Import authorization file** instead.
+
+Keep that key private. Anyone who has it can decrypt apps bought on your account.
+
 ## Building
 
-Requirements: JDK 17, Android SDK (compileSdk 35), Android NDK r29 (`29.0.14206865`), SDK CMake 3.22.1 and Ninja. Building the complete APK also requires the **Rust** toolchain on a **macOS** host (to compile the Apple silicon `aarch64-apple-darwin` command-line tool bundled by `:fpauth-cli`).
+Requirements: JDK 17, Android SDK (compileSdk 35), Android NDK r29 (`29.0.14206865`), SDK CMake 3.22.1 and Ninja. The iPhone key maker needs [Go](https://go.dev/dl/) 1.26 or newer (`scripts/build-minter.sh`, run by Gradle when Go is installed; without Go that option is left out). Building the complete APK also requires the **Rust** toolchain on a **macOS** host (to compile the Apple silicon `aarch64-apple-darwin` command-line tool bundled by `:fpauth-cli`).
 
 ```sh
 # 1. Build Unicorn 2.1.4 (NDK), output to app/src/main/jniLibs/arm64-v8a/libunicorn.so
@@ -177,5 +189,6 @@ THIRD_PARTY_NOTICES.md            upstream projects and third-party dependency l
 ## License and acknowledgements
 
 - The source code owned by this repository is released under the [MIT License](LICENSE).
-- Parts of the code are based on [ipatool-rs](https://github.com/everettjf/ipatool-rs) (MIT), [ipatool](https://github.com/majd/ipatool) (MIT) and [UnfairPlay](https://github.com/DrWhax/unfairplay) (MIT); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for full upstream attribution and the list of third-party dependencies.
+- Parts of the code are based on [ipatool-rs](https://github.com/everettjf/ipatool-rs) (MIT), [ipatool](https://github.com/majd/ipatool) (MIT) and [UnfairPlay](https://github.com/DrWhax/unfairplay) (MIT); the iPhone key support follows [ipadecrypt](https://github.com/londek/ipadecrypt) (MIT) and [fairplay-decrypt](https://github.com/EthanArbuckle/fairplay-decrypt) (GPL-3.0); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for full upstream attribution and the list of third-party dependencies.
+- The iPhone helper programs the key maker copies to the iPhone are built from [fairplay-decrypt](https://github.com/EthanArbuckle/fairplay-decrypt) and licensed under **GPL-3.0**. They aren't committed here; `scripts/build-minter.sh` fetches them with ipadecrypt at build time. If you distribute an APK that contains `libiosstore_mint.so`, you must comply with GPL-3.0 for them.
 - [Unicorn Engine](https://github.com/unicorn-engine/unicorn), dynamically linked at build time, is licensed under **GPLv2** (neither its source nor its binaries are committed to this repository). If you distribute a compiled APK that contains `libunicorn.so`, you must comply with the applicable GPLv2 obligations.
