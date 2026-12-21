@@ -1,5 +1,5 @@
 diff --git a/internal/credmint/mint.go b/internal/credmint/mint.go
-index 406340b..4be4e2a 100644
+index 406340b..28c65e5 100644
 --- a/internal/credmint/mint.go
 +++ b/internal/credmint/mint.go
 @@ -33,6 +33,37 @@ const (
@@ -115,3 +115,319 @@ index 406340b..4be4e2a 100644
  	if len(credential) != credentialSize {
  		return nil, fmt.Errorf("device returned a %d-byte credential, expected %d", len(credential), credentialSize)
  	}
+@@ -263,6 +312,10 @@ func triggerApp(d *sshDevice, accountFilter []byte, arcade bool) (bundle, execut
+ 	)
+ 
+ 	for _, raw := range paths {
++		if err := d.ctx.Err(); err != nil {
++			return "", "", nil, err
++		}
++
+ 		sinfPath := string(raw)
+ 		appBundle := path.Dir(path.Dir(sinfPath))
+ 
+@@ -403,8 +456,16 @@ func restartFairplayd(d *sshDevice) (int, error) {
+ 
+ 	deadline := time.Now().Add(10 * time.Second)
+ 	for time.Now().Before(deadline) {
++		if err := d.ctx.Err(); err != nil {
++			return 0, err
++		}
++
+ 		current, err := fairplaydPID(d)
+ 		if err != nil {
++			if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
++				return 0, err
++			}
++
+ 			current = previous
+ 		}
+ 
+@@ -412,14 +473,18 @@ func restartFairplayd(d *sshDevice) (int, error) {
+ 			return current, nil
+ 		}
+ 
+-		time.Sleep(100 * time.Millisecond)
++		select {
++		case <-d.ctx.Done():
++			return 0, d.ctx.Err()
++		case <-time.After(100 * time.Millisecond):
++		}
+ 	}
+ 
+ 	return 0, errors.New("fairplayd did not restart")
+ }
+ 
+ func remotePIDs(d *sshDevice, executable string) []int {
+-	listing, err := d.processes()
++	listing, err := d.processesCleanup()
+ 	if err != nil {
+ 		return nil
+ 	}
+@@ -438,7 +503,7 @@ func remotePIDs(d *sshDevice, executable string) []int {
+ 
+ func stopRemote(d *sshDevice, executable string) {
+ 	for _, pid := range remotePIDs(d, executable) {
+-		d.run("kill -TERM "+strconv.Itoa(pid), nil)
++		_, _ = d.runCleanup("kill -TERM "+strconv.Itoa(pid), 3*time.Second)
+ 	}
+ }
+ 
+@@ -473,7 +538,7 @@ func observeUIDLayer(d *sshDevice, program string, pid int, output, triggerProgr
+ 
+ 		if observer.running() {
+ 			stopRemote(d, program)
+-			observer.wait(10 * time.Second)
++			observer.waitCleanup(5 * time.Second)
+ 		}
+ 	}()
+ 
+diff --git a/internal/credmint/ssh.go b/internal/credmint/ssh.go
+index b52a138..a789e54 100644
+--- a/internal/credmint/ssh.go
++++ b/internal/credmint/ssh.go
+@@ -33,6 +33,7 @@ var remoteNameRe = regexp.MustCompile(`^[a-zA-Z0-9_.-]+$`)
+ // dirs. It is a Go port of credential-retrieval/native_ssh.py's SSHDevice,
+ // which assumes a root login; any other login is elevated through sudo.
+ type sshDevice struct {
++	ctx    context.Context
+ 	ssh    *ssh.Client
+ 	sftp   *sftp.Client
+ 	tunnel *exec.Cmd
+@@ -52,7 +53,7 @@ func dial(ctx context.Context, dev config.Device) (*sshDevice, error) {
+ 	host := dev.Host
+ 	port := dev.Port
+ 
+-	d := &sshDevice{}
++	d := &sshDevice{ctx: ctx}
+ 
+ 	if dev.User != "root" {
+ 		d.sudoUser = dev.User
+@@ -97,21 +98,32 @@ func dial(ctx context.Context, dev config.Device) (*sshDevice, error) {
+ 		return nil, fmt.Errorf("dial %s: %w", addr, err)
+ 	}
+ 
++	stopCancel := context.AfterFunc(ctx, func() { _ = conn.Close() })
+ 	sshConn, chans, reqs, err := ssh.NewClientConn(conn, addr, cfg)
+ 	if err != nil {
++		stopCancel()
+ 		conn.Close()
+ 		d.closeTunnel()
+ 
++		if ctx.Err() != nil {
++			return nil, ctx.Err()
++		}
++
+ 		return nil, fmt.Errorf("ssh handshake: %w", err)
+ 	}
+ 
+ 	d.ssh = ssh.NewClient(sshConn, chans, reqs)
+ 
+ 	sftpClient, err := sftp.NewClient(d.ssh)
++	stopCancel()
+ 	if err != nil {
+ 		d.ssh.Close()
+ 		d.closeTunnel()
+ 
++		if ctx.Err() != nil {
++			return nil, ctx.Err()
++		}
++
+ 		return nil, fmt.Errorf("sftp open: %w", err)
+ 	}
+ 
+@@ -279,6 +291,10 @@ func (d *sshDevice) path(name string) (string, error) {
+ }
+ 
+ func (d *sshDevice) writeFile(name string, data []byte, executable bool) (string, error) {
++	if err := d.ctx.Err(); err != nil {
++		return "", err
++	}
++
+ 	remote, err := d.path(name)
+ 	if err != nil {
+ 		return "", err
+@@ -345,8 +361,20 @@ func (d *sshDevice) asRoot(sess *ssh.Session, cmd string, stdin []byte) string {
+ }
+ 
+ // run executes cmd as root and returns stdout, erroring (with combined
+-// output) on a non-zero exit or timeout. Mirrors native_ssh.py SSHDevice.run.
++// output) on a non-zero exit, cancellation, or timeout. Mirrors native_ssh.py SSHDevice.run.
+ func (d *sshDevice) run(cmd string, stdin []byte) ([]byte, error) {
++	if err := d.ctx.Err(); err != nil {
++		return nil, err
++	}
++
++	return d.runWithTimeout(d.ctx, cmd, stdin, runTimeout)
++}
++
++func (d *sshDevice) runCleanup(cmd string, timeout time.Duration) ([]byte, error) {
++	return d.runWithTimeout(context.Background(), cmd, nil, timeout)
++}
++
++func (d *sshDevice) runWithTimeout(ctx context.Context, cmd string, stdin []byte, timeout time.Duration) ([]byte, error) {
+ 	sess, err := d.ssh.NewSession()
+ 	if err != nil {
+ 		return nil, fmt.Errorf("new session: %w", err)
+@@ -365,6 +393,9 @@ func (d *sshDevice) run(cmd string, stdin []byte) ([]byte, error) {
+ 
+ 	go func() { done <- sess.Run(line) }()
+ 
++	timer := time.NewTimer(timeout)
++	defer timer.Stop()
++
+ 	select {
+ 	case err := <-done:
+ 		if err != nil {
+@@ -373,7 +404,12 @@ func (d *sshDevice) run(cmd string, stdin []byte) ([]byte, error) {
+ 		}
+ 
+ 		return out.Bytes(), nil
+-	case <-time.After(runTimeout):
++	case <-ctx.Done():
++		sess.Signal(ssh.SIGKILL)
++		sess.Close()
++
++		return nil, ctx.Err()
++	case <-timer.C:
+ 		sess.Signal(ssh.SIGKILL)
+ 		sess.Close()
+ 
+@@ -382,9 +418,13 @@ func (d *sshDevice) run(cmd string, stdin []byte) ([]byte, error) {
+ }
+ 
+ // runCode executes cmd as root and reports its exit code without treating a
+-// non-zero exit as an error (transport failures and the timeout still error).
++// non-zero exit as an error (transport failures, cancellation, and the timeout still error).
+ // Used for the trigger, whose exit code 3 selects a fallback launch path.
+ func (d *sshDevice) runCode(cmd string, timeout time.Duration) (stdout, stderr []byte, code int, err error) {
++	if err := d.ctx.Err(); err != nil {
++		return nil, nil, -1, err
++	}
++
+ 	sess, err := d.ssh.NewSession()
+ 	if err != nil {
+ 		return nil, nil, -1, fmt.Errorf("new session: %w", err)
+@@ -403,6 +443,9 @@ func (d *sshDevice) runCode(cmd string, timeout time.Duration) (stdout, stderr [
+ 
+ 	go func() { done <- sess.Run(line) }()
+ 
++	timer := time.NewTimer(timeout)
++	defer timer.Stop()
++
+ 	select {
+ 	case runErr := <-done:
+ 		code = 0
+@@ -417,7 +460,12 @@ func (d *sshDevice) runCode(cmd string, timeout time.Duration) (stdout, stderr [
+ 		}
+ 
+ 		return out.Bytes(), errBuf.Bytes(), code, nil
+-	case <-time.After(timeout):
++	case <-d.ctx.Done():
++		sess.Signal(ssh.SIGKILL)
++		sess.Close()
++
++		return nil, nil, -1, d.ctx.Err()
++	case <-timer.C:
+ 		sess.Signal(ssh.SIGKILL)
+ 		sess.Close()
+ 
+@@ -429,9 +477,13 @@ func (d *sshDevice) processes() ([]byte, error) {
+ 	return d.run(shellQuote(d.ps)+" -e -o pid,comm", nil)
+ }
+ 
++func (d *sshDevice) processesCleanup() ([]byte, error) {
++	return d.runCleanup(shellQuote(d.ps)+" -e -o pid,comm", 3*time.Second)
++}
++
+ func (d *sshDevice) cleanup() {
+ 	if d.dir != "" || d.triggerDir != "" {
+-		d.run("rm -r -- "+shellQuote(d.dir)+" "+shellQuote(d.triggerDir), nil)
++		d.runCleanup("rm -r -- "+shellQuote(d.dir)+" "+shellQuote(d.triggerDir), 5*time.Second)
+ 	}
+ 
+ 	d.close()
+@@ -452,6 +504,7 @@ func (d *sshDevice) close() {
+ // remoteCmd is a running device program whose stderr is scanned for a
+ // readiness marker while it runs (used by the FairPlay observer).
+ type remoteCmd struct {
++	ctx    context.Context
+ 	sess   *ssh.Session
+ 	ready  chan struct{}
+ 	done   chan error
+@@ -459,6 +512,10 @@ type remoteCmd struct {
+ }
+ 
+ func (d *sshDevice) start(cmd, readyMarker string) (*remoteCmd, error) {
++	if err := d.ctx.Err(); err != nil {
++		return nil, err
++	}
++
+ 	sess, err := d.ssh.NewSession()
+ 	if err != nil {
+ 		return nil, fmt.Errorf("new session: %w", err)
+@@ -471,6 +528,7 @@ func (d *sshDevice) start(cmd, readyMarker string) (*remoteCmd, error) {
+ 	}
+ 
+ 	rc := &remoteCmd{
++		ctx:    d.ctx,
+ 		sess:   sess,
+ 		ready:  make(chan struct{}, 1),
+ 		done:   make(chan error, 1),
+@@ -504,17 +562,27 @@ func (d *sshDevice) start(cmd, readyMarker string) (*remoteCmd, error) {
+ }
+ 
+ func (rc *remoteCmd) waitReady(timeout time.Duration) error {
++	timer := time.NewTimer(timeout)
++	defer timer.Stop()
++
+ 	select {
+ 	case <-rc.ready:
+ 		return nil
+ 	case err := <-rc.done:
+ 		return fmt.Errorf("program exited before ready: %v: %s", err, strings.TrimSpace(rc.stderr.String()))
+-	case <-time.After(timeout):
++	case <-rc.ctx.Done():
++		rc.stop()
++		return rc.ctx.Err()
++	case <-timer.C:
++		rc.stop()
+ 		return errors.New("program did not become ready")
+ 	}
+ }
+ 
+ func (rc *remoteCmd) wait(timeout time.Duration) error {
++	timer := time.NewTimer(timeout)
++	defer timer.Stop()
++
+ 	select {
+ 	case err := <-rc.done:
+ 		if err != nil {
+@@ -522,12 +590,26 @@ func (rc *remoteCmd) wait(timeout time.Duration) error {
+ 		}
+ 
+ 		return nil
+-	case <-time.After(timeout):
++	case <-rc.ctx.Done():
++		rc.stop()
++		return rc.ctx.Err()
++	case <-timer.C:
+ 		rc.stop()
+ 		return errors.New("program timed out")
+ 	}
+ }
+ 
++func (rc *remoteCmd) waitCleanup(timeout time.Duration) {
++	timer := time.NewTimer(timeout)
++	defer timer.Stop()
++
++	select {
++	case <-rc.done:
++	case <-timer.C:
++		rc.stop()
++	}
++}
++
+ func (rc *remoteCmd) running() bool {
+ 	select {
+ 	case err := <-rc.done:

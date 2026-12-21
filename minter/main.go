@@ -80,11 +80,26 @@ func main() {
 	}
 
 	// Stop cleanly when the app cancels, so credmint still tidies up the iPhone.
+	// If SSH cleanup stalls (for example, the iPhone left Wi-Fi), exit anyway.
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Minute)
 	defer cancel()
+
+	finished := make(chan struct{})
+	defer close(finished)
+	go func() {
+		select {
+		case <-ctx.Done():
+			select {
+			case <-finished:
+			case <-time.After(8 * time.Second):
+				os.Exit(130)
+			}
+		case <-finished:
+		}
+	}()
 
 	credmint.Progress = func(step, detail string) {
 		_ = json.NewEncoder(os.Stdout).Encode(response{Step: step, Detail: detail})

@@ -189,13 +189,20 @@ Json dispatch(const std::string& method, const Json& args, int64_t id, const Emi
             // A Mac authorization first when there is one; the iPhone keys
             // when there is none, or when it does not match this IPA.
             bool mac = fs::exists(authorization);
-            bool iphone = fairplay::credentials_saved_available(state);
+            bool iphone = false;
+            try {
+                iphone = fairplay::credentials_saved_available(state);
+            } catch (const Error&) {
+            }
             fairplay::IpaDecryptResult result;
             if (mac) {
                 try {
                     result = fairplay::decrypt_ipa_with_authorization(input, output, authorization, report_path, false);
                 } catch (const Error& error) {
-                    if (!iphone || error.is(ErrorKind::Cancelled)) throw;
+                    bool auth_fallback = error.is(ErrorKind::AuthorizationMissing) ||
+                                         error.is(ErrorKind::AuthorizationInvalid) ||
+                                         error.is(ErrorKind::AuthorizationNoMatch);
+                    if (!iphone || !auth_fallback) throw;
                     clear_outputs();
                     result = fairplay::decrypt_ipa_with_credentials(input, output, state, report_path, false);
                 }
@@ -360,11 +367,16 @@ Json environment_status() {
         hardware = Json::object({{"ok", false}, {"error", error.full()}});
     }
     Json authorization;
+    bool iphone_ok = false;
     try {
-        authorization = Json::object({{"ok", fairplay::authorization_saved_available(cfg.state_dir) ||
-                                                 fairplay::credentials_saved_available(cfg.state_dir)}});
+        iphone_ok = fairplay::credentials_saved_available(cfg.state_dir);
+    } catch (const Error&) {
+    }
+    try {
+        bool mac_ok = fairplay::authorization_saved_available(cfg.state_dir);
+        authorization = Json::object({{"ok", mac_ok || iphone_ok}});
     } catch (const Error& error) {
-        authorization = Json::object({{"ok", false}, {"error", error.full()}});
+        authorization = Json::object({{"ok", iphone_ok}, {"error", error.full()}});
     }
     bool sap_present = assets::sap_cached_present();
     bool adi_present = assets::adi_cached_present();

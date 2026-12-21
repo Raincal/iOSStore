@@ -789,7 +789,8 @@ void validate_destinations(const std::string& input_path, const std::string& out
             license = buffer;
         } else {
             int error = errno;
-            if (source.kind == LicenseSourceKind::Authorization && error == ENOENT)
+            if ((source.kind == LicenseSourceKind::Authorization || source.kind == LicenseSourceKind::Credential) &&
+                error == ENOENT)
                 throw authorization_error(AuthorizationProblem::Missing);
             Error failure = rust_io_error(error);
             failure.context("resolve FairPlay authorization or model path");

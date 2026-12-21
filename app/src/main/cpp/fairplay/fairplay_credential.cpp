@@ -1,6 +1,7 @@
 #include "fairplay/fairplay_credential.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cstring>
 
 #include "core/crypto.h"
@@ -117,7 +118,15 @@ std::vector<SecretKey16> credentials_load_dir(const std::string& dir) {
     std::sort(names.begin(), names.end());
     for (const auto& name : names) {
         if (!hex_name(name)) continue;
-        SecretBytes bytes(fs::read_file(fs::join(dir, name), kCredentialBytes + 1));
+        std::string path = fs::join(dir, name);
+        auto meta = fs::symlink_metadata(path);
+        if (!meta || !meta->is_file() || meta->size != kCredentialBytes) continue;
+        SecretBytes bytes;
+        try {
+            bytes = SecretBytes(fs::read_file(path, kCredentialBytes));
+        } catch (const Error&) {
+            continue;
+        }
         if (bytes.size() != kCredentialBytes) continue;
         Key16 key{};
         std::memcpy(key.data(), bytes.data(), kCredentialBytes);
