@@ -170,8 +170,9 @@ class FpauthLanServer(
             rawBody
         }
 
-        if (!FpauthCliBundle.hasFpauthHeader(payload)) {
-            sendJson(output, 400, """{"ok":false,"error":"文件格式无效：不是 FairPlay 授权文件（缺少 IPATFPA1 文件头）"}""")
+        val isIphoneKey = payload.size == 16
+        if (!isIphoneKey && !FpauthCliBundle.hasFpauthHeader(payload)) {
+            sendJson(output, 400, """{"ok":false,"error":"文件格式无效：不是 FairPlay 授权文件（.fpauth）或 16 字节 iPhone 密钥"}""")
             return
         }
 
@@ -224,7 +225,7 @@ class FpauthLanServer(
                 dataEnd -= 2
             }
             val partHeaders = String(body, headersStart, headersEnd - headersStart, Charsets.ISO_8859_1)
-            if (partHeaders.contains("filename=", ignoreCase = true) || dataEnd - dataStart >= 19) {
+            if (partHeaders.contains("filename=", ignoreCase = true) || dataEnd - dataStart >= 16) {
                 return body.copyOfRange(dataStart, dataEnd)
             }
             pos = nextBoundary

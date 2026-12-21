@@ -132,7 +132,7 @@ class EnvironmentManager(
             set(
                 "authorization",
                 if (authorization.available) StepState.Done else StepState.Info,
-                if (authorization.available) "已导入，下载后自动解密" else "未导入（可稍后在「我的」中导入 .fpauth）",
+                if (authorization.available) "已导入，下载后自动解密" else "未导入（可稍后在「我的」中导入 .fpauth 或从越狱 iPhone 生成密钥）",
             )
             val idroid = IDroid.info(context)
             set(

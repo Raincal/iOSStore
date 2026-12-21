@@ -88,7 +88,10 @@ SOFTWARE.
   `libiosstore_mint.so`, you are responsible for complying with the terms of
   the **GPL-3.0** for those programs, including making their corresponding
   source available (fairplay-decrypt at the commit above, and ipadecrypt's
-  `internal/credmint/toolchain` build files).
+  `internal/credmint/toolchain` build files). The APKs published as this
+  repository's GitHub releases attach both `fairplay-decrypt-d81d98b1.tar.gz`
+  and `ipadecrypt-0623c6c.tar.gz` as release assets; the minter wrapper and
+  build scripts are in the tagged source.
 
 ### Additional Ported Formats & Algorithms in `app/src/main/cpp/`
 
@@ -159,6 +162,13 @@ The FairPlay fixtures under `app/src/main/cpp/tests/data/fairplay/`
 - `aes`, `anyhow`, `libc`, `md-5`, `plist`, `sha2`, `subtle`, `tempfile`,
   `zeroize`, `serde`, `serde_json` — MIT and/or Apache-2.0 (see
   `fpauth-cli/rust/Cargo.lock` for exact versions).
+
+### Go Dependencies (`libiosstore_mint.so`, built via `scripts/build-minter.sh`)
+
+- `golang.org/x/crypto` (`ssh`) and `golang.org/x/sys` — BSD-3-Clause
+- `github.com/pkg/sftp` — BSD-2-Clause
+- `github.com/kr/fs` — BSD-3-Clause
+- `howett.net/plist` — MIT
 
 ---
 

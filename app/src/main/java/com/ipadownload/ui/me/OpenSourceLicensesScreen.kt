@@ -92,6 +92,13 @@ private val noticeSections = listOf(
                 url = "https://github.com/DrWhax/unfairplay",
             ),
             LicenseNotice(
+                name = "ipadecrypt (0623c6c)",
+                license = "MIT",
+                copyright = "Copyright (c) 2026 londek",
+                url = "https://github.com/londek/ipadecrypt",
+                note = "iPhone key unwrap logic and credential minting wrapper (libiosstore_mint.so)",
+            ),
+            LicenseNotice(
                 name = "rust-plist (1.10.3)",
                 license = "MIT",
                 copyright = "Copyright (c) 2015 Edward Barnard",
@@ -168,6 +175,19 @@ private val noticeSections = listOf(
                 copyright = "Copyright Unicorn Engine / QEMU contributors",
                 url = "https://github.com/unicorn-engine/unicorn",
                 note = "libunicorn.so is licensed under GNU GPLv2 (public header unicorn.h is LGPLv2)",
+            ),
+            LicenseNotice(
+                name = "fairplay-decrypt (d81d98b1)",
+                license = "GPL-3.0",
+                copyright = "Copyright Ethan Arbuckle and contributors",
+                url = "https://github.com/EthanArbuckle/fairplay-decrypt",
+                note = "iPhone helper binaries embedded in libiosstore_mint.so (fetched via ipadecrypt at build time)",
+            ),
+            LicenseNotice(
+                name = "Go libraries (libiosstore_mint.so)",
+                license = "BSD / MIT",
+                copyright = "Copyright their respective authors",
+                note = "golang.org/x/crypto (BSD-3-Clause), github.com/pkg/sftp (BSD-2-Clause), howett.net/plist (MIT)",
             ),
         ),
     ),

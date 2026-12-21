@@ -421,7 +421,7 @@ class DownloadManager(
             update(id) {
                 it.copy(
                     decryptState = DecryptState.NoAuthorization,
-                    decryptMessage = "未导入 FairPlay 授权（.fpauth），无法解密。请在「我的 → FairPlay 授权」中导入。",
+                    decryptMessage = "未导入 FairPlay 授权（.fpauth）或 iPhone 密钥，无法解密。请在「我的 → FairPlay 解密授权」中导入或生成。",
                 )
             }
             return

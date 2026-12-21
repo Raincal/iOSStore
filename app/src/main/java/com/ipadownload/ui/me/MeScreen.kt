@@ -52,6 +52,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -99,6 +100,7 @@ fun MeScreen(actions: Actions) {
     val scope = rememberCoroutineScope()
     val account by graph.session.account.collectAsState()
     val authorization by graph.session.authorization.collectAsState()
+    val keyMakerState by graph.iphoneKeyMaker.state.collectAsState()
     val autoDecrypt by graph.settings.autoDecrypt.collectAsState()
     val autoLicense by graph.settings.autoLicense.collectAsState()
     val maxConcurrentDownloads by graph.settings.maxConcurrentDownloads.collectAsState()
@@ -106,9 +108,10 @@ fun MeScreen(actions: Actions) {
     var environment by remember { mutableStateOf<EnvironmentStatus?>(null) }
     var busy by remember { mutableStateOf(false) }
     var confirmLogout by remember { mutableStateOf(false) }
+    var confirmRemoveAuth by rememberSaveable { mutableStateOf(false) }
     var pickingCountry by remember { mutableStateOf(false) }
     var pickingConcurrency by remember { mutableStateOf(false) }
-    var makingIPhoneKey by remember { mutableStateOf(false) }
+    var makingIPhoneKey by rememberSaveable { mutableStateOf(false) }
     val canMakeIPhoneKey = remember { IPhoneKeyMaker.available(context) }
     val idroid = remember { IDroid.info(context) }
 
@@ -198,9 +201,20 @@ fun MeScreen(actions: Actions) {
             if (canMakeIPhoneKey) {
                 SettingRow(
                     stringResource(R.string.iphone_key_row),
-                    subtitle = stringResource(R.string.iphone_key_row_sub),
+                    subtitle = stringResource(
+                        if (keyMakerState.running) R.string.iphone_key_row_running else R.string.iphone_key_row_sub,
+                    ),
                     icon = Icons.Rounded.PhoneIphone,
-                    onClick = { if (!busy && account != null) makingIPhoneKey = true },
+                    onClick = {
+                        when {
+                            keyMakerState.running -> makingIPhoneKey = true
+                            account == null -> {
+                                context.toast(context.getString(R.string.toast_need_login))
+                                actions.requestLogin()
+                            }
+                            !busy -> makingIPhoneKey = true
+                        }
+                    },
                 )
             }
             SettingRow(
@@ -214,12 +228,7 @@ fun MeScreen(actions: Actions) {
                     icon = Icons.Rounded.RemoveCircleOutline,
                     danger = true,
                     chevron = false,
-                    onClick = {
-                        scope.launch {
-                            runCatching { graph.engine.removeAuthorization() }
-                            graph.session.refreshAuthorization()
-                        }
-                    },
+                    onClick = { confirmRemoveAuth = true },
                 )
             }
         }
@@ -331,6 +340,24 @@ fun MeScreen(actions: Actions) {
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
         )
     }
+    if (confirmRemoveAuth) {
+        AlertDialog(
+            onDismissRequest = { confirmRemoveAuth = false },
+            title = { Text(stringResource(R.string.me_remove_auth_title)) },
+            text = { Text(stringResource(R.string.me_remove_auth_text)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmRemoveAuth = false
+                    scope.launch {
+                        runCatching { graph.engine.removeAuthorization() }
+                        graph.session.refreshAuthorization()
+                    }
+                }) { Text(stringResource(R.string.me_remove_auth), color = StatusColors.danger) }
+            },
+            dismissButton = { TextButton(onClick = { confirmRemoveAuth = false }) { Text(stringResource(R.string.action_cancel)) } },
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        )
+    }
     if (makingIPhoneKey) {
         IPhoneKeyDialog(graph, onDismiss = { makingIPhoneKey = false })
     }
@@ -421,7 +448,10 @@ private fun ProfileCard(account: Account?, onLogin: () -> Unit) {
 private fun authSources(authorization: com.ipadownload.core.AuthorizationStatus): String? {
     val parts = buildList {
         if (authorization.mac) add(stringResource(R.string.me_auth_source_mac))
-        if (authorization.iphoneKeys > 0) add(stringResource(R.string.me_auth_source_iphone))
+        when {
+            authorization.iphoneKeys == 1 -> add(stringResource(R.string.me_auth_source_iphone))
+            authorization.iphoneKeys > 1 -> add(stringResource(R.string.me_auth_source_iphone_count, authorization.iphoneKeys))
+        }
     }
     return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
 }

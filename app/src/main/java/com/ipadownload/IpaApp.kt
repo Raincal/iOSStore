@@ -8,6 +8,7 @@ import com.ipadownload.core.DeviceSecrets
 import com.ipadownload.core.Engine
 import com.ipadownload.core.EngineEvent
 import com.ipadownload.core.EnvironmentManager
+import com.ipadownload.core.IPhoneKeyMaker
 import com.ipadownload.data.AppStoreApi
 import com.ipadownload.data.Settings
 import com.ipadownload.download.DownloadManager
@@ -46,6 +47,7 @@ class AppGraph(app: Application) {
     val session = Session(engine, settings)
     val downloads = DownloadManager(app, engine, settings)
     val environment = EnvironmentManager(app, engine, session, settings)
+    val iphoneKeyMaker = IPhoneKeyMaker(app, this)
 }
 
 /** Signed-in Apple account and FairPlay authorization state. */

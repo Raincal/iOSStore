@@ -15,7 +15,6 @@ import androidx.lifecycle.lifecycleScope
 import com.ipadownload.IpaApp
 import com.ipadownload.MainActivity
 import com.ipadownload.R
-import com.ipadownload.core.IPhoneKeyMaker
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -44,7 +43,7 @@ class DownloadService : LifecycleService() {
         lifecycleScope.launch {
             var lastNotifyAt = 0L
             var lastSignature = ""
-            combine(graph.downloads.tasks, graph.environment.state, IPhoneKeyMaker.running) { tasks, environment, makingKey ->
+            combine(graph.downloads.tasks, graph.environment.state, graph.iphoneKeyMaker.running) { tasks, environment, makingKey ->
                 Triple(tasks, environment, makingKey)
             }
                 .collectLatest { (tasks, environment, makingKey) ->
@@ -58,6 +57,8 @@ class DownloadService : LifecycleService() {
                     }
                     val queued = tasks.count { it.status == TaskStatus.Queued }
                     val signature = buildString {
+                        append(makingKey)
+                        append('|')
                         append(environment.running)
                         append('|')
                         append(queued)

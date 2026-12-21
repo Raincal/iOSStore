@@ -3,6 +3,7 @@ package com.ipadownload.core
 import android.content.Context
 import android.net.Uri
 import com.ipadownload.AppGraph
+import com.ipadownload.R
 import com.ipadownload.download.DecryptState
 import com.ipadownload.download.TaskStatus
 import com.ipadownload.fpauth.FpauthCliBundle
@@ -22,13 +23,14 @@ object FairPlayImporter {
      * completed downloads that were waiting for authorization.
      */
     suspend fun importFromFile(
+        context: Context,
         graph: AppGraph,
         source: File,
         deleteSourceOnSuccess: Boolean = false,
     ): Long {
         val iphoneKey = source.length() == IPHONE_KEY_BYTES
         if (!iphoneKey && !FpauthCliBundle.hasFpauthHeader(source)) {
-            throw IllegalArgumentException("Not a FairPlay authorization (.fpauth) or a 16-byte iPhone key")
+            throw IllegalArgumentException(context.getString(R.string.fp_invalid_auth_file))
         }
         val size = source.length()
         graph.engine.importAuthorization(source, replace = true)
@@ -49,9 +51,9 @@ object FairPlayImporter {
             withContext(Dispatchers.IO) {
                 context.contentResolver.openInputStream(uri)?.use { input ->
                     staged.outputStream().use { output -> input.copyTo(output) }
-                } ?: error("无法读取所选文件")
+                } ?: error(context.getString(R.string.fp_read_failed))
             }
-            return importFromFile(graph, staged, deleteSourceOnSuccess = false)
+            return importFromFile(context, graph, staged, deleteSourceOnSuccess = false)
         } finally {
             runCatching { staged.delete() }
         }

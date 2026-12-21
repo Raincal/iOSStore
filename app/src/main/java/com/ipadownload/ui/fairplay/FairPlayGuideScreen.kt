@@ -33,6 +33,7 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.PhoneIphone
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.SaveAlt
 import androidx.compose.material.icons.rounded.Share
@@ -76,6 +77,7 @@ import com.ipadownload.R
 import com.ipadownload.core.EngineException
 import com.ipadownload.core.ErrorFormatter
 import com.ipadownload.core.FairPlayImporter
+import com.ipadownload.core.IPhoneKeyMaker
 import com.ipadownload.download.formatBytes
 import com.ipadownload.fpauth.AdbStepCommands
 import com.ipadownload.fpauth.FpauthCliBundle
@@ -92,6 +94,7 @@ import com.ipadownload.ui.components.StatusPill
 import com.ipadownload.ui.components.TopBar
 import com.ipadownload.ui.components.copyText
 import com.ipadownload.ui.components.toast
+import com.ipadownload.ui.me.IPhoneKeyDialog
 import com.ipadownload.ui.theme.StatusColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -117,9 +120,12 @@ fun FairPlayGuideScreen(
     val scope = rememberCoroutineScope()
     val account by graph.session.account.collectAsState()
     val authorization by graph.session.authorization.collectAsState()
+    val keyMakerState by graph.iphoneKeyMaker.state.collectAsState()
 
     var method by rememberSaveable { mutableStateOf(TransferMethod.Adb) }
     var showTips by rememberSaveable { mutableStateOf(false) }
+    var makingIPhoneKey by rememberSaveable { mutableStateOf(false) }
+    val canMakeIPhoneKey = remember { IPhoneKeyMaker.available(context) }
     var prepared by remember { mutableStateOf<PreparedCliFiles?>(null) }
     var prepareError by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -137,7 +143,7 @@ fun FairPlayGuideScreen(
         busy = true
         importError = null
         return try {
-            val bytes = FairPlayImporter.importFromFile(graph, file, deleteSourceOnSuccess = deleteAfter)
+            val bytes = FairPlayImporter.importFromFile(context, graph, file, deleteSourceOnSuccess = deleteAfter)
             val msg = context.getString(R.string.fp_imported_via, sourceLabel, formatBytes(bytes))
             autoImportedMessage = msg
             withContext(Dispatchers.Main) { context.toast(msg) }
@@ -381,6 +387,42 @@ fun FairPlayGuideScreen(
                 )
             }
 
+            // No-Mac alternative: jailbroken iPhone key maker
+            if (canMakeIPhoneKey) {
+                SectionCard {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconBadge(Icons.Rounded.PhoneIphone, size = 34.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                stringResource(R.string.fp_iphone_card_title),
+                                style = MaterialTheme.typography.titleSmall,
+                            )
+                            Text(
+                                stringResource(R.string.fp_iphone_card_body),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(top = 2.dp),
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    SoftButton(
+                        text = stringResource(
+                            if (keyMakerState.running) R.string.fp_iphone_card_running else R.string.fp_iphone_card_button,
+                        ),
+                        onClick = {
+                            if (keyMakerState.running || account != null) {
+                                makingIPhoneKey = true
+                            } else {
+                                context.toast(context.getString(R.string.toast_need_login))
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+
             // Collapsible concise tips card
             SectionCard {
                 Column(Modifier.animateContentSize()) {
@@ -441,6 +483,10 @@ fun FairPlayGuideScreen(
                 }
             }
         }
+    }
+
+    if (makingIPhoneKey) {
+        IPhoneKeyDialog(graph, onDismiss = { makingIPhoneKey = false })
     }
 }
 

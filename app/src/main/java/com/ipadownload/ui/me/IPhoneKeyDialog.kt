@@ -5,23 +5,27 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Error
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
-import androidx.compose.material3.Icon
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,70 +37,53 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.ipadownload.AppGraph
 import com.ipadownload.R
-import com.ipadownload.core.EngineException
 import com.ipadownload.core.IPhoneKeyMaker
-import com.ipadownload.ui.components.toast
 import com.ipadownload.ui.theme.StatusColors
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
 
 /** Asks for the jailbroken iPhone's SSH details and makes the iPhone key from it. */
 @Composable
 fun IPhoneKeyDialog(graph: AppGraph, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val prefs = remember { context.getSharedPreferences("iphone_key", android.content.Context.MODE_PRIVATE) }
-    var host by remember { mutableStateOf(prefs.getString("host", "").orEmpty()) }
-    var port by remember { mutableStateOf(prefs.getInt("port", 22).toString()) }
-    var user by remember { mutableStateOf(prefs.getString("user", "mobile").orEmpty()) }
-    var password by remember { mutableStateOf("") }
-    var job by remember { mutableStateOf<Job?>(null) }
-    var error by remember { mutableStateOf<String?>(null) }
-    var step by remember { mutableStateOf<IPhoneKeyMaker.Step?>(null) }
-    var connected by remember { mutableStateOf(false) }
-    var appName by remember { mutableStateOf("") }
-    val working = job != null
+    val state by graph.iphoneKeyMaker.state.collectAsState()
+    val openedEpoch = remember { graph.iphoneKeyMaker.state.value.completedEpoch }
 
-    fun start() {
-        val portNumber = port.trim().toIntOrNull()?.takeIf { it in 1..65535 } ?: 22
-        prefs.edit().putString("host", host.trim()).putInt("port", portNumber).putString("user", user.trim()).apply()
-        error = null
-        step = null
-        connected = false
-        appName = ""
-        job = scope.launch {
-            try {
-                IPhoneKeyMaker.make(context, graph, host, portNumber, user, password) { s, detail ->
-                    when (s) {
-                        IPhoneKeyMaker.Step.Connected -> {
-                            connected = true
-                            step = IPhoneKeyMaker.Step.Upload
-                        }
-                        IPhoneKeyMaker.Step.FoundApp -> appName = detail.removeSuffix(".app")
-                        else -> step = s
-                    }
-                }
-                password = ""
-                context.toast(context.getString(R.string.iphone_key_ok))
-                onDismiss()
-            } catch (e: EngineException) {
-                error = e.display
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                error = friendlyError(context, e.message ?: e.toString(), host.trim())
-            } finally {
-                job = null
-            }
+    var host by rememberSaveable { mutableStateOf(prefs.getString("host", "").orEmpty().ifBlank { state.host }) }
+    var port by rememberSaveable { mutableStateOf(prefs.getInt("port", 22).toString()) }
+    var user by rememberSaveable { mutableStateOf(prefs.getString("user", "mobile").orEmpty()) }
+    var password by remember { mutableStateOf("") }
+
+    val working = state.running
+    val parsedPort = IPhoneKeyMaker.parsePort(port)
+    val portError = port.isNotBlank() && parsedPort == null
+
+    LaunchedEffect(state.completedEpoch) {
+        if (state.completedEpoch > openedEpoch) {
+            password = ""
+            onDismiss()
         }
     }
 
+    fun start() {
+        val portNumber = parsedPort ?: return
+        prefs.edit().putString("host", host.trim()).putInt("port", portNumber).putString("user", user.trim()).apply()
+        graph.iphoneKeyMaker.start(host, portNumber, user, password)
+    }
+
     AlertDialog(
-        onDismissRequest = { if (!working) onDismiss() },
+        onDismissRequest = {
+            if (!working) {
+                graph.iphoneKeyMaker.clearError()
+                onDismiss()
+            }
+        },
         properties = DialogProperties(dismissOnClickOutside = false),
         title = { Text(stringResource(R.string.iphone_key_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 Text(
                     stringResource(R.string.iphone_key_body),
                     style = MaterialTheme.typography.bodyMedium,
@@ -126,9 +113,17 @@ fun IPhoneKeyDialog(graph: AppGraph, onDismiss: () -> Unit) {
                         onValueChange = { port = it.filter(Char::isDigit).take(5) },
                         label = { Text(stringResource(R.string.iphone_key_port)) },
                         singleLine = true,
+                        isError = portError,
                         enabled = !working,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.weight(1f),
+                    )
+                }
+                if (portError) {
+                    Text(
+                        stringResource(R.string.iphone_key_err_port),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
                     )
                 }
                 OutlinedTextField(
@@ -141,10 +136,16 @@ fun IPhoneKeyDialog(graph: AppGraph, onDismiss: () -> Unit) {
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                if (step != null) {
-                    StepList(step!!, connected, appName, host.trim(), failed = error != null && !working)
+                state.step?.let { currentStep ->
+                    StepList(
+                        current = currentStep,
+                        connected = state.connected,
+                        appName = state.appName,
+                        host = state.host.ifBlank { host.trim() },
+                        failed = state.error != null && !working,
+                    )
                 }
-                error?.let {
+                state.error?.let {
                     Text(
                         stringResource(R.string.iphone_key_failed, it),
                         style = MaterialTheme.typography.bodySmall,
@@ -155,13 +156,17 @@ fun IPhoneKeyDialog(graph: AppGraph, onDismiss: () -> Unit) {
         },
         confirmButton = {
             TextButton(
-                enabled = !working && host.isNotBlank() && user.isNotBlank() && password.isNotEmpty(),
+                enabled = !working && host.isNotBlank() && user.isNotBlank() && password.isNotEmpty() && parsedPort != null,
                 onClick = { start() },
             ) { Text(stringResource(R.string.iphone_key_make)) }
         },
         dismissButton = {
             TextButton(onClick = {
-                job?.cancel()
+                if (working) {
+                    graph.iphoneKeyMaker.cancel()
+                } else {
+                    graph.iphoneKeyMaker.clearError()
+                }
                 onDismiss()
             }) { Text(stringResource(R.string.action_cancel)) }
         },
@@ -221,12 +226,4 @@ private fun StepList(current: IPhoneKeyMaker.Step, connected: Boolean, appName: 
             }
         }
     }
-}
-
-private fun friendlyError(context: android.content.Context, raw: String, host: String): String = when {
-    "unable to authenticate" in raw -> context.getString(R.string.iphone_key_err_login)
-    "i/o timeout" in raw || "connection refused" in raw || "no route to host" in raw ||
-        "network is unreachable" in raw -> context.getString(R.string.iphone_key_err_reach, host)
-    "incorrect password attempt" in raw || "Sorry, try again" in raw -> context.getString(R.string.iphone_key_err_sudo)
-    else -> raw
 }
