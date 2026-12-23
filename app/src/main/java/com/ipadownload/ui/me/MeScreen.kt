@@ -102,6 +102,7 @@ fun MeScreen(actions: Actions) {
     val authorization by graph.session.authorization.collectAsState()
     val keyMakerState by graph.iphoneKeyMaker.state.collectAsState()
     val autoDecrypt by graph.settings.autoDecrypt.collectAsState()
+    val autoInstall by graph.settings.autoInstall.collectAsState()
     val autoLicense by graph.settings.autoLicense.collectAsState()
     val maxConcurrentDownloads by graph.settings.maxConcurrentDownloads.collectAsState()
     val country by graph.settings.country.collectAsState()
@@ -172,6 +173,13 @@ fun MeScreen(actions: Actions) {
                 icon = Icons.Rounded.AutoFixHigh,
                 checked = autoDecrypt,
                 onChange = graph.settings::setAutoDecrypt,
+            )
+            SettingSwitch(
+                stringResource(R.string.me_auto_install),
+                subtitle = stringResource(R.string.me_auto_install_sub),
+                icon = Icons.Rounded.PhoneAndroid,
+                checked = autoInstall,
+                onChange = graph.settings::setAutoInstall,
             )
             SettingRow(
                 stringResource(R.string.me_parallel_downloads),

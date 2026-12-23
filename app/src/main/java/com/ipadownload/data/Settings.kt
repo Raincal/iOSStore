@@ -15,6 +15,9 @@ class Settings(context: Context) {
     private val _autoDecrypt = MutableStateFlow(prefs.getBoolean(KEY_AUTO_DECRYPT, true))
     val autoDecrypt: StateFlow<Boolean> = _autoDecrypt.asStateFlow()
 
+    private val _autoInstall = MutableStateFlow(prefs.getBoolean(KEY_AUTO_INSTALL, false))
+    val autoInstall: StateFlow<Boolean> = _autoInstall.asStateFlow()
+
     private val _autoLicense = MutableStateFlow(prefs.getBoolean(KEY_AUTO_LICENSE, true))
     val autoLicense: StateFlow<Boolean> = _autoLicense.asStateFlow()
 
@@ -50,6 +53,11 @@ class Settings(context: Context) {
         prefs.edit().putBoolean(KEY_AUTO_DECRYPT, enabled).apply()
     }
 
+    fun setAutoInstall(enabled: Boolean) {
+        _autoInstall.value = enabled
+        prefs.edit().putBoolean(KEY_AUTO_INSTALL, enabled).apply()
+    }
+
     fun setAutoLicense(enabled: Boolean) {
         _autoLicense.value = enabled
         prefs.edit().putBoolean(KEY_AUTO_LICENSE, enabled).apply()
@@ -70,6 +78,7 @@ class Settings(context: Context) {
         private const val KEY_COUNTRY = "country"
         private const val KEY_COUNTRY_PINNED = "country_pinned"
         private const val KEY_AUTO_DECRYPT = "auto_decrypt"
+        private const val KEY_AUTO_INSTALL = "auto_install"
         private const val KEY_AUTO_LICENSE = "auto_license"
         private const val KEY_MAX_CONCURRENT_DOWNLOADS = "max_concurrent_downloads"
         private const val KEY_PREPARED = "prepared_version"

@@ -233,6 +233,10 @@
     <string name="me_auto_license_sub">下载没领取过的免费 App 时自动「获取」</string>
     <string name="me_auto_decrypt">下载后自动解密</string>
     <string name="me_auto_decrypt_sub">需要已导入解密授权</string>
+    <string name="me_auto_install">解密后自动安装到 iDroid</string>
+    <string name="me_auto_install_sub">解密完成后自动打开 iDroid 安装</string>
+    <string name="idroid_auto_install_ready_title">点击安装到 iDroid</string>
+    <string name="idroid_auto_install_ready_text">IPA 已准备好：%1$s</string>
     <string name="me_group_fairplay">FairPlay 解密授权</string>
     <string name="me_auth_status">授权状态</string>
     <string name="me_auth_imported">已导入</string>

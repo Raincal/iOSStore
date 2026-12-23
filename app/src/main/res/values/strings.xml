@@ -249,6 +249,10 @@
     <string name="me_auto_license_sub">Auto-\"Get\" free apps you haven’t redeemed before</string>
     <string name="me_auto_decrypt">Decrypt after download</string>
     <string name="me_auto_decrypt_sub">Requires imported decryption authorization</string>
+    <string name="me_auto_install">Install in iDroid after decryption</string>
+    <string name="me_auto_install_sub">Automatically open iDroid when the decrypted IPA is ready</string>
+    <string name="idroid_auto_install_ready_title">Tap to install in iDroid</string>
+    <string name="idroid_auto_install_ready_text">The IPA is ready: %1$s</string>
     <string name="me_group_fairplay">FairPlay decryption authorization</string>
     <string name="me_auth_status">Authorization status</string>
     <string name="me_auth_imported">Imported</string>
