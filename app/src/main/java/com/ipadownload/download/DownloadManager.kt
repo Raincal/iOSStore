@@ -501,7 +501,7 @@ class DownloadManager(
             .setContentText(context.getString(com.ipadownload.R.string.idroid_auto_install_ready_text, file.name))
             .setContentIntent(pending)
             .setAutoCancel(true)
-            .setCategory(NotificationCompat.CATEGORY_INSTALL)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
             .build()
         notifications.notify(4300 + file.absolutePath.hashCode().and(0x7fffffff) % 1000, notification)
     }
