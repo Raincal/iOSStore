@@ -6,8 +6,8 @@
 # own tag (`beta-VERSION`, or `beta-VERSION-SHORT` when VERSION has no commit hash), so all
 # previous releases are preserved in history.
 #
-# It runs on an Apple silicon Mac: :fpauth-cli bundles an aarch64-apple-darwin command-line
-# tool, which only a macOS host builds and signs (ad hoc). The image has the Android SDK,
+# It runs on an Intel Mac and cross-compiles :fpauth-cli's aarch64-apple-darwin command-line
+# tool, which requires a macOS host to build and sign (ad hoc). The image has the Android SDK,
 # NDK r29, Rust, CMake and Ninja; only SDK CMake 3.22.1 (externalNativeBuild) is installed here.
 #
 # Signing: the repository secret ANDROID_KEYSTORE (build/debug.keystore, base64) signs with the
@@ -45,7 +45,7 @@ env:
 
 jobs:
   build:
-    runs-on: macos-26   # arm64
+    runs-on: macos-26-intel   # x64 host; APK and macOS CLI remain arm64
     timeout-minutes: 60
     outputs:
       signed: ${{ steps.key.outputs.signed }}
