@@ -6,9 +6,9 @@
 # own tag (`beta-VERSION`, or `beta-VERSION-SHORT` when VERSION has no commit hash), so all
 # previous releases are preserved in history.
 #
-# It runs on an Apple silicon Mac: :fpauth-cli bundles an aarch64-apple-darwin command-line
-# tool, which only a macOS host builds and signs (ad hoc). The image has the Android SDK,
-# NDK r29, Rust, CMake and Ninja; only SDK CMake 3.22.1 (externalNativeBuild) is installed here.
+# :fpauth-cli's aarch64-apple-darwin command-line tool requires a macOS host to build and sign
+# (ad hoc), so an Intel Mac cross-compiles it first. The APK is then built on Linux, which is
+# faster and has more memory; missing SDK packages (NDK r29, CMake 3.22.1) are installed here.
 #
 # Signing: the repository secret ANDROID_KEYSTORE (build/debug.keystore, base64) signs with the
 # project's key, so each release installs over the last one (app/build.gradle.kts). Without it
@@ -44,9 +44,41 @@ env:
   FAIRPLAY_DECRYPT_COMMIT: d81d98b13656c9dbb340f04dd0838137278f44a5
 
 jobs:
+  mac-cli:
+    runs-on: macos-26-intel   # x64 host; the CLI remains arm64
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      # The dependencies and target directory of :fpauth-cli's Rust build.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            fpauth-cli/build/cargo-target
+          key: cargo-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('fpauth-cli/rust/Cargo.lock') }}
+          restore-keys: cargo-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: macOS CLI
+        run: |
+          rustup target add aarch64-apple-darwin
+          export RUSTC="$(rustup which rustc)"
+          sh fpauth-cli/scripts/build-mac-cli.sh "$PWD/build/fpauth-assets" "$PWD/fpauth-cli/build/cargo-target"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: fpauth-assets
+          path: build/fpauth-assets/
+          if-no-files-found: error
+
   build:
-    runs-on: macos-26   # arm64
+    needs: mac-cli
+    runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      FPAUTH_ASSETS_DIR: ${{ github.workspace }}/build/fpauth-assets
     outputs:
       signed: ${{ steps.key.outputs.signed }}
       version: ${{ steps.apk.outputs.version }}
@@ -72,8 +104,7 @@ jobs:
           test -d "$NDK" && test -x "$CMAKE"
           # The image's default NDK is an older one: scripts/build-unicorn-android.sh takes this.
           echo "ANDROID_NDK_HOME=$NDK" >> "$GITHUB_ENV"
-          command -v ninja >/dev/null || brew install ninja
-          cargo --version
+          command -v ninja >/dev/null || { sudo apt-get update -q && sudo apt-get install -yq ninja-build; }
           echo "UNICORN_VERSION=$(sed -n 's/^VERSION=//p' scripts/build-unicorn-android.sh)" >> "$GITHUB_ENV"
 
       # Unicorn built with the NDK (scripts/build-native.sh), kept per NDK and build script. Its
@@ -113,16 +144,10 @@ jobs:
           [ -s "$FP_TAR" ] || { curl -fL --retry 3 "https://github.com/EthanArbuckle/fairplay-decrypt/archive/$FAIRPLAY_DECRYPT_COMMIT.tar.gz" -o "$FP_TAR.tmp" && mv "$FP_TAR.tmp" "$FP_TAR"; }
           [ -s "$IP_TAR" ] || { curl -fL --retry 3 "https://github.com/londek/ipadecrypt/archive/$IPADECRYPT_COMMIT.tar.gz" -o "$IP_TAR.tmp" && mv "$IP_TAR.tmp" "$IP_TAR"; }
 
-      # The dependencies and target directory of :fpauth-cli's Rust build (Gradle runs it).
-      - uses: actions/cache@v6
+      - uses: actions/download-artifact@v8
         with:
-          path: |
-            ~/.cargo/registry/index
-            ~/.cargo/registry/cache
-            ~/.cargo/git/db
-            fpauth-cli/build/cargo-target
-          key: cargo-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('fpauth-cli/rust/Cargo.lock') }}
-          restore-keys: cargo-${{ runner.os }}-${{ runner.arch }}-
+          name: fpauth-assets
+          path: build/fpauth-assets
 
       - name: Signing key
         id: key

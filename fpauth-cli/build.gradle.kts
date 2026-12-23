@@ -6,6 +6,8 @@ plugins {
 
 val generatedFpauthAssetsDir = layout.buildDirectory.dir("generated/fpauthAssets")
 val cargoTargetDir = layout.buildDirectory.dir("cargo-target")
+// Assets already built on a Mac (CI builds the APK on Linux); used as they are.
+val prebuiltFpauthAssetsDir = providers.environmentVariable("FPAUTH_ASSETS_DIR").orNull?.takeIf { it.isNotBlank() }
 
 val buildMacFpauthCli by tasks.registering(Exec::class) {
     group = "build"
@@ -21,8 +23,10 @@ val buildMacFpauthCli by tasks.registering(Exec::class) {
     // The Mac exporter can only be built on macOS. Elsewhere, skip it; the app still
     // works with an iPhone key and just can't hand out the Mac tool.
     onlyIf {
-        System.getProperty("os.name").startsWith("Mac") ||
-            generatedFpauthAssetsDir.get().file("fpauth/manifest.json").asFile.exists()
+        prebuiltFpauthAssetsDir == null && (
+            System.getProperty("os.name").startsWith("Mac") ||
+                generatedFpauthAssetsDir.get().file("fpauth/manifest.json").asFile.exists()
+            )
     }
 
     commandLine(
@@ -51,7 +55,7 @@ android {
 
     sourceSets {
         getByName("main") {
-            assets.srcDir(generatedFpauthAssetsDir)
+            assets.srcDir(prebuiltFpauthAssetsDir ?: generatedFpauthAssetsDir)
         }
     }
 }
