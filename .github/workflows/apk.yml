@@ -73,6 +73,8 @@ jobs:
           # The image's default NDK is an older one: scripts/build-unicorn-android.sh takes this.
           echo "ANDROID_NDK_HOME=$NDK" >> "$GITHUB_ENV"
           command -v ninja >/dev/null || brew install ninja
+          rustup target add aarch64-apple-darwin
+          echo "RUSTC=$(rustup which rustc)" >> "$GITHUB_ENV"
           cargo --version
           echo "UNICORN_VERSION=$(sed -n 's/^VERSION=//p' scripts/build-unicorn-android.sh)" >> "$GITHUB_ENV"
 
