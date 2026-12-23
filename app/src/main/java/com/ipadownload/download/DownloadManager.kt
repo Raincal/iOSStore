@@ -1,11 +1,18 @@
 package com.ipadownload.download
 
 import android.content.Context
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.os.Build
+import android.util.Log
+import androidx.core.app.NotificationCompat
 import com.ipadownload.core.Engine
 import com.ipadownload.core.EngineEvent
 import com.ipadownload.core.EngineException
 import com.ipadownload.core.ErrorFormatter
 import com.ipadownload.data.Settings
+import com.ipadownload.idroid.IDroid
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -410,6 +417,7 @@ class DownloadManager(
         val input = task.originalFile ?: return
         if (task.encrypted == false) {
             update(id) { it.copy(decryptState = DecryptState.NotEncrypted, decryptMessage = null) }
+            maybeAutoInstall(input)
             return
         }
         if (!force && !settings.autoDecrypt.value) {
@@ -446,6 +454,7 @@ class DownloadManager(
                         stage = "",
                     )
                 }
+                maybeAutoInstall(output)
             } catch (cancelled: CancellationException) {
                 output.delete()
                 update(id) { it.copy(decryptState = DecryptState.Pending, stage = "") }
@@ -456,6 +465,45 @@ class DownloadManager(
                 update(id) { it.copy(decryptState = DecryptState.Failed, decryptMessage = formatted.summary, stage = "") }
             }
         }
+    }
+
+    private fun maybeAutoInstall(file: File) {
+        if (!settings.autoInstall.value || !IDroid.info(context).installed) return
+        val result = runCatching { IDroid.install(context, file) }
+        result.onFailure {
+            Log.w("DownloadManager", "Failed to auto-install ${file.name}", it)
+            notifyAutoInstallFallback(file)
+        }
+    }
+
+    private fun notifyAutoInstallFallback(file: File) {
+        val notifications = context.getSystemService(NotificationManager::class.java)
+        val channel = "idroid_auto_install"
+        if (Build.VERSION.SDK_INT >= 26) {
+            notifications.createNotificationChannel(
+                NotificationChannel(
+                    channel,
+                    context.getString(com.ipadownload.R.string.me_auto_install),
+                    NotificationManager.IMPORTANCE_HIGH,
+                )
+            )
+        }
+        val intent = IDroid.installIntent(context, file)
+        val pending = PendingIntent.getActivity(
+            context,
+            (file.absolutePath.hashCode()),
+            intent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val notification = NotificationCompat.Builder(context, channel)
+            .setSmallIcon(android.R.drawable.stat_sys_download)
+            .setContentTitle(context.getString(com.ipadownload.R.string.idroid_auto_install_ready_title))
+            .setContentText(context.getString(com.ipadownload.R.string.idroid_auto_install_ready_text, file.name))
+            .setContentIntent(pending)
+            .setAutoCancel(true)
+            .setCategory(NotificationCompat.CATEGORY_INSTALL)
+            .build()
+        notifications.notify(4300 + file.absolutePath.hashCode().and(0x7fffffff) % 1000, notification)
     }
 
     private fun onEngineEvent(id: String, event: EngineEvent) {

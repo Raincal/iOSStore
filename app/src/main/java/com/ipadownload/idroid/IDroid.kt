@@ -38,8 +38,7 @@ object IDroid {
     fun uriFor(context: Context, file: File): Uri =
         FileProvider.getUriForFile(context, "${context.packageName}.files", file)
 
-    /** Hand the IPA to iDroid's installer. Throws when iDroid is missing. */
-    fun install(context: Context, file: File) {
+    fun installIntent(context: Context, file: File): Intent {
         require(file.isFile) { "安装包不存在：${file.name}" }
         require(file.name.endsWith(".ipa", ignoreCase = true)) { "iDroid 只接受 .ipa 文件" }
         val uri = uriFor(context, file)
@@ -51,7 +50,12 @@ object IDroid {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         context.grantUriPermission(PACKAGE, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        context.startActivity(intent)
+        return intent
+    }
+
+    /** Hand the IPA to iDroid's installer. Throws when iDroid is missing. */
+    fun install(context: Context, file: File) {
+        context.startActivity(installIntent(context, file))
     }
 
     fun openLauncher(context: Context): Boolean {
