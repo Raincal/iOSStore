@@ -417,7 +417,7 @@ class DownloadManager(
         val input = task.originalFile ?: return
         if (task.encrypted == false) {
             update(id) { it.copy(decryptState = DecryptState.NotEncrypted, decryptMessage = null) }
-            maybeAutoInstall(input)
+            maybeAutoInstall(input, task.name)
             return
         }
         if (!force && !settings.autoDecrypt.value) {
