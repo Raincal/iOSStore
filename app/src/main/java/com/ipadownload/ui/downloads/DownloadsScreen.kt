@@ -119,7 +119,7 @@ fun DownloadsScreen(actions: Actions) {
                 IDroid.openReleases(context)
             }
             file == null && task.originalFile != null -> confirmEncrypted = task
-            file != null -> runCatching { IDroid.install(context, file) }
+            file != null -> runCatching { IDroid.install(context, file, task.name) }
                 .onFailure { context.toast(it.message ?: context.getString(R.string.downloads_cant_open_idroid)) }
         }
     }
@@ -238,7 +238,10 @@ fun DownloadsScreen(actions: Actions) {
             },
             confirmButton = {
                 TextButton(onClick = {
-                    task.originalFile?.let { runCatching { IDroid.install(context, it) } }
+                    task.originalFile?.let {
+                        runCatching { IDroid.install(context, it, task.name) }
+                            .onFailure { error -> context.toast(error.message ?: context.getString(R.string.downloads_cant_open_idroid)) }
+                    }
                     confirmEncrypted = null
                 }) { Text(stringResource(R.string.downloads_send_anyway)) }
             },
