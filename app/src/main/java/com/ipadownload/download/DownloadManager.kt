@@ -417,7 +417,7 @@ class DownloadManager(
         val input = task.originalFile ?: return
         if (task.encrypted == false) {
             update(id) { it.copy(decryptState = DecryptState.NotEncrypted, decryptMessage = null) }
-            maybeAutoInstall(input)
+            maybeAutoInstall(input, task.name)
             return
         }
         if (!force && !settings.autoDecrypt.value) {
@@ -454,7 +454,7 @@ class DownloadManager(
                         stage = "",
                     )
                 }
-                maybeAutoInstall(output)
+                maybeAutoInstall(output, latest.name)
             } catch (cancelled: CancellationException) {
                 output.delete()
                 update(id) { it.copy(decryptState = DecryptState.Pending, stage = "") }
@@ -467,16 +467,16 @@ class DownloadManager(
         }
     }
 
-    private fun maybeAutoInstall(file: File) {
+    private fun maybeAutoInstall(file: File, appName: String) {
         if (!settings.autoInstall.value || !IDroid.info(context).installed) return
-        val result = runCatching { IDroid.install(context, file) }
+        val result = runCatching { IDroid.install(context, file, appName) }
         result.onFailure {
             Log.w("DownloadManager", "Failed to auto-install ${file.name}", it)
-            notifyAutoInstallFallback(file)
+            notifyAutoInstallFallback(file, appName)
         }
     }
 
-    private fun notifyAutoInstallFallback(file: File) {
+    private fun notifyAutoInstallFallback(file: File, appName: String) {
         val notifications = context.getSystemService(NotificationManager::class.java)
         val channel = "idroid_auto_install"
         if (Build.VERSION.SDK_INT >= 26) {
@@ -488,7 +488,7 @@ class DownloadManager(
                 )
             )
         }
-        val intent = IDroid.installIntent(context, file)
+        val intent = IDroid.installIntent(context, file, appName)
         val pending = PendingIntent.getActivity(
             context,
             (file.absolutePath.hashCode()),
